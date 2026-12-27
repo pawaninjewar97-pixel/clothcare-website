@@ -277,7 +277,12 @@ $("f").addEventListener("submit", e => e.preventDefault());
 const save = () => {
  if (!SHEET_URL) return;
  const body = new URLSearchParams({ id: orderId, name: $("nm").value.trim(), phone: $("ph").value.replace(/\D/g,"").slice(-10), area: $("ar").value, address: $("ad").value.trim(), service: $("sv").value, pieces: $("pc").value, date: $("dt").value, slot: $("sl").value, note: $("nt").value.trim() });
- try { fetch(SHEET_URL, { method: "POST", mode: "no-cors", body, keepalive: true }).catch(() => {}); } catch {}
+ let fr = document.getElementById("sink");
+ if (!fr) { fr = document.createElement("iframe"); fr.name = fr.id = "sink"; fr.hidden = true; document.body.appendChild(fr); }
+ const f = document.createElement("form");
+ f.method = "POST"; f.action = SHEET_URL; f.target = "sink"; f.hidden = true;
+ for (const [k, v] of body) { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); }
+ document.body.appendChild(f); f.submit(); f.remove();
 };
 $("go").addEventListener("click", e => { if(!check()) { e.preventDefault(); return; } orderId = newId(); update(); save(); setTimeout(() => { orderId = ""; update(); }, 1500); });
 $("cp").addEventListener("click", async () => { if(!check()) return; try { await navigator.clipboard.writeText(text()); $("cpm").textContent = "Copied. Paste it in WhatsApp."; } catch { $("cpm").textContent = "Couldn't copy. Please type it in WhatsApp."; } });
