@@ -260,7 +260,7 @@ nav .btn{min-height:42px;padding:8px 16px;font-size:15px;color:#fff}
 <div class="pane" data-pane="1" hidden>
 <h3>Where should we pick up?</h3><p class="sub">Share your location so our partner finds you first time.</p>
 <div class="g2">
-<label>Area<select id="ar" aria-describedby="e-ar"><option value="">Choose your area</option></select><span class="err" id="e-ar" aria-live="polite"></span></label>
+<label>Area<input id="ar" list="areaList" autocomplete="off" placeholder="Type your area, e.g. Besa" aria-describedby="e-ar ah"><datalist id="areaList"></datalist><span class="err" id="e-ar" aria-live="polite"></span><span class="locmsg" id="ah" aria-live="polite"></span></label>
 <div class="loc" style="align-self:end"><button type="button" class="locbtn" id="gl1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Share my current location</span></button></div>
 <span class="locmsg full" id="lm1" aria-live="polite"></span>
 <label class="full">Pickup address<textarea id="ad" autocomplete="street-address" placeholder="Flat, building, street, landmark" aria-describedby="e-ad"></textarea><span class="err" id="e-ad" aria-live="polite"></span></label>
@@ -368,7 +368,7 @@ const ICONS = {
  coat: '<path d="M8 3 4 6v15h5l3-7 3 7h5V6l-4-3-4 6Z"/>',
  box: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8v12M4 12h16M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/>'
 };
-const AREAS = ["Dharampeth","Ramdaspeth","Shivaji Nagar","Bajaj Nagar","Laxmi Nagar","Shankar Nagar","Gokulpeth","Civil Lines","Pratap Nagar","Trimurti Nagar","Khamla","Jaitala","Ravi Nagar","Manish Nagar","Wardha Road","Somalwada","Besa","Beltarodi","Narendra Nagar","Chhatrapati Nagar","Ajni","Manewada","Hudkeshwar","Narsala","Other area"];
+const AREAS = ["Ajni","Ambazari","Bajaj Nagar","Beltarodi","Besa","Bhamti","Chhatrapati Nagar","Civil Lines","Dhantoli","Dharampeth","Dighori","Ghogli","Gittikhadan","Godhni","Gokulpeth","Hingna Road","Hudkeshwar","Indora","Jaitala","Jaripatka","Kalamna","Khamla","Koradi Road","Lakadganj","Laxmi Nagar","Mahal","Manewada","Manish Nagar","Mankapur","MIHAN","Nandanvan","Narendra Nagar","Narsala","Pardi","Parsodi","Pipla","Pratap Nagar","Ramdaspeth","Ravi Nagar","Sadar","Sakkardara","Seminary Hills","Shankar Nagar","Shivaji Nagar","Sitabuldi","Somalwada","Sonegaon","Swavalambi Nagar","Trimurti Nagar","Wadi","Wanadongri","Wardha Road","Wardhaman Nagar","Zingabai Takli","Other area"];
 const PLANS = { Basic: [30,649], Family: [60,1249], Premium: [100,1999] };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -382,7 +382,9 @@ api("config").then(j => { if (j.upi && !/yourname/.test(j.upi)) UPI = j.upi; }).
 
 // ---------- page basics ----------
 $("plist").innerHTML = PRICES.map(([n,p]) => `<div><span>${n}</span><b>₹${p}</b></div>`).join("");
-$("ar").innerHTML += AREAS.map(a => `<option>${a}</option>`).join("");
+$("areaList").innerHTML = AREAS.filter(a => a !== "Other area").map(a => `<option value="${a}"></option>`).join("");
+const areaFix = el => { const v = el.value.trim().toLowerCase(); const hit = AREAS.find(a => a.toLowerCase() === v); if (hit) el.value = hit; return hit; };
+$("ar").addEventListener("change", () => { const ok = areaFix($("ar")); $("ah").textContent = $("ar").value.trim() && !ok ? "We'll confirm on WhatsApp if we reach your area." : ""; });
 const show = "+91 92268 32367";
 $("num2").textContent = show;
 $("callTop").href = `tel:+${WA_NUMBER}`;
@@ -440,7 +442,7 @@ const panes = [...document.querySelectorAll(".pane")];
 const err = (id, msg) => { $("e-"+id).textContent = msg || ""; if (msg) $(id).focus(); return !msg; };
 const validate = s => {
  if (s === 0) { if (B.mode === "items" && !pieces()) { alert0(); return false; } return true; }
- if (s === 1) { const a = err("ar", $("ar").value ? "" : "Choose your area"); const b = err("ad", $("ad").value.trim() ? "" : "Enter your pickup address"); const c = !$("dd").checked || err("da", $("da").value.trim() ? "" : "Enter the delivery address"); return a && b && c; }
+ if (s === 1) { areaFix($("ar")); const a = err("ar", $("ar").value.trim() ? "" : "Type your area"); const b = err("ad", $("ad").value.trim() ? "" : "Enter your pickup address"); const c = !$("dd").checked || err("da", $("da").value.trim() ? "" : "Enter the delivery address"); return a && b && c; }
  if (s === 3) { const a = err("nm", $("nm").value.trim() ? "" : "Enter your name"); const b = err("ph", /^[6-9]\d{9}$/.test($("ph").value.replace(/\D/g,"").slice(-10)) ? "" : "Enter a 10-digit mobile number"); return a && b; }
  return true;
 };
@@ -489,7 +491,7 @@ const waText = id => [
 async function submit() {
  if (!validate(3)) return;
  const id = newId(), phone = $("ph").value.replace(/\D/g,"").slice(-10), n = pieces();
- const data = { id, name: $("nm").value.trim(), phone, area: $("ar").value, address: $("ad").value.trim() + (B.loc.p ? "\nLocation: " + B.loc.p : ""),
+ const data = { id, name: $("nm").value.trim(), phone, area: $("ar").value.trim(), address: $("ad").value.trim() + (B.loc.p ? "\nLocation: " + B.loc.p : ""),
   service: service(), pieces: B.mode === "count" || !n ? "Count at pickup" : `${n} pcs, est. Rs ${total()}`, date: B.date, slot: B.slot,
   note: [n && B.mode !== "count" ? `Items: ${itemList()}` : "", n && B.mode === "items" ? `Est: Rs ${total()}` : "", $("dd").checked ? `Drop: ${$("da").value.trim()}${B.loc.d ? " " + B.loc.d : ""}` : "", $("nt").value.trim() ? `Customer note: ${$("nt").value.trim()}` : ""].filter(Boolean).join(" | ") };
  $("next").disabled = true; $("next").textContent = "Confirming…"; $("e-sub").textContent = "";
@@ -553,7 +555,7 @@ function planDialog(name) {
   <form id="pf" style="display:grid;gap:12px" novalidate>
   <label>Your name<input id="pn" autocomplete="name" value="${esc(me?.name)}"></label>
   <label>WhatsApp number<input id="pp2" type="tel" inputmode="numeric" value="${esc(me?.phone)}"></label>
-  <label>Area<select id="pa"><option value="">Choose your area</option>${AREAS.map(a => `<option ${a===me?.area?"selected":""}>${a}</option>`).join("")}</select></label>
+  <label>Area<input id="pa" list="areaList" autocomplete="off" placeholder="Type your area, e.g. Besa" value="${esc(me?.area)}"></label>
   <label>Address<textarea id="pad" style="min-height:70px">${esc(me?.address)}</textarea></label>
   <p class="err" id="pe" aria-live="polite"></p>
   <div style="display:flex;gap:10px"><button type="button" class="btn ghost" id="pc" style="flex:1;color:var(--ink)">Cancel</button><button class="btn wa" id="pgo" style="flex:2">Confirm plan</button></div></form>`;
@@ -562,7 +564,7 @@ function planDialog(name) {
  $("pf").addEventListener("submit", async e => {
   e.preventDefault(); const phone = $("pp2").value.replace(/\D/g,"").slice(-10);
   if (!$("pn").value.trim() || !/^[6-9]\d{9}$/.test(phone)) { $("pe").textContent = "Enter your name and 10-digit WhatsApp number"; return; }
-  if (!$("pa").value || !$("pad").value.trim()) { $("pe").textContent = "Enter your area and address"; return; }
+  areaFix($("pa")); if (!$("pa").value.trim() || !$("pad").value.trim()) { $("pe").textContent = "Enter your area and address"; return; }
   $("pgo").disabled = true; $("pgo").textContent = "Confirming…";
   try {
    let j;
