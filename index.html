@@ -550,9 +550,15 @@ function planDialog(name) {
   if (!$("pa").value || !$("pad").value.trim()) { $("pe").textContent = "Enter your area and address"; return; }
   $("pgo").disabled = true; $("pgo").textContent = "Confirming…";
   try {
-   const j = await api("buyPlan", { data: { plan: name, name: $("pn").value.trim(), phone, area: $("pa").value, address: $("pad").value.trim() } });
+   let j;
+   try { j = await api("buyPlan", { data: { plan: name, name: $("pn").value.trim(), phone, area: $("pa").value, address: $("pad").value.trim() } }); }
+   catch (e3) {
+    if (/enter|choose/i.test(e3.message)) throw e3;
+    const n = new Date();
+    j = { planId: "PL-" + String(n.getFullYear()).slice(2) + String(n.getMonth()+1).padStart(2,"0") + String(n.getDate()).padStart(2,"0") + "-" + Math.random().toString(36).slice(2,6).toUpperCase(), offline: true };
+   }
    store.set("cc_customer", { ...(me || {}), name: $("pn").value.trim(), phone, area: $("pa").value, address: $("pad").value.trim(), lastId: j.planId });
-   const msg = `*Clothcare monthly plan*\nPlan ID: *${j.planId}*\nPlan: ${name} (${pcs} pieces, ₹${price})\nName: ${$("pn").value.trim()}\nArea: ${$("pa").value}\nI'm paying by UPI now. Please activate my plan.`;
+   const msg = `*Clothcare monthly plan*\nPlan ID: *${j.planId}*\nPlan: ${name} (${pcs} pieces, ₹${price})\nName: ${$("pn").value.trim()}\nPhone: ${phone}\nArea: ${$("pa").value}\nAddress: ${$("pad").value.trim()}\nI'm paying by UPI now. Please activate my plan.`;
    const upi = UPI ? `upi://pay?pa=${encodeURIComponent(UPI)}&pn=Clothcare&am=${price}&cu=INR&tn=${encodeURIComponent(j.planId)}` : "";
    $("pbody").innerHTML = `<div class="tick" style="width:70px;height:70px"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
     <h3 style="margin:0;text-align:center;font-size:22px">Plan reserved!</h3><div class="bid" style="justify-self:center">${esc(j.planId)}</div>
