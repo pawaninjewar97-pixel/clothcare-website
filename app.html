@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f3f5fc;--card:#fff;--ink:#141a33;--mut:#5b6170;--line:#dce2f0;--blue:#2346d8;--green:#16a34a;--coral:#d9452a;--amber:#b7791f}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
@@ -114,7 +114,7 @@ async function load(quiet) {
 const TABS = {
   Delivery: [["pick","Pickups",o=>o.status===ST.SCHEDULED],["drop","Deliveries",o=>o.status===ST.READY||o.status===ST.OUT],["due","Payment due",o=>o.status===ST.UNPAID],["earn","My earnings"]],
   Presser: [["todo","To press",o=>o.status===ST.PICKED],["doing","Pressing",o=>o.status===ST.PRESSING],["earn","My earnings"]],
-  Admin: [["dash","Dashboard"],["new","New bookings",o=>o.status===ST.NEW],["all","All orders"],["pay","Staff pay"],["staff","Staff"]]
+  Admin: [["dash","Dashboard"],["new","New bookings",o=>o.status===ST.NEW],["all","All orders"],["plans","Plans"],["pay","Staff pay"],["staff","Staff"]]
 };
 
 function render() {
@@ -137,6 +137,7 @@ function draw() {
   if (S.tab === "dash") return dashView(v);
   if (S.tab === "staff") return staffView(v);
   if (S.tab === "pay") return payView(v);
+  if (S.tab === "plans") return plansView(v);
   if (S.tab === "all") return allView(v);
   let list = S.orders.filter(t[2]);
   if (S.tab === "pick") list.sort((a,b) => String(a.date).localeCompare(String(b.date)) || String(a.slot).localeCompare(String(b.slot)));
@@ -173,6 +174,7 @@ function card(o) {
     ${showContact && dropM ? `<div class="mut">Deliver to: ${esc(dropAddr || "see map")}${dropPin ? " · pin shared" : ""}</div>` : ""}
     <div class="mut" style="margin-top:4px">${esc(o.service)}${o.pieces?` · <b>${esc(o.pieces)} pcs</b>`:o.piecesApprox?` · approx ${esc(o.piecesApprox)}`:""}${o.amount!==""&&o.amount!=null?` · ₹${esc(o.amount)}`:""}${o.seal?` · Seal ${esc(o.seal)}`:""}</div>
     ${o.items ? `<div class="mut">${esc(o.items)}</div>` : ""}
+    ${o.plan ? `<div style="margin-top:4px"><span class="chip PAID">${esc(o.plan)}</span></div>` : ""}
     ${o.note ? `<div class="mut">Note: ${esc(o.note)}</div>` : ""}
     ${r === "Admin" && (o.pickupBy||o.presser||o.deliveryBy) ? `<div class="mut">Pickup: ${esc(o.pickupBy||"-")} · Presser: ${esc(o.presser||"-")} · Delivery: ${esc(o.deliveryBy||"-")}</div>` : ""}
     <div class="acts">${main}
@@ -277,6 +279,22 @@ async function payView(v) {
     v.innerHTML = j.staff.length ? `<p class="mut">This month, from completed work in the Orders tab.</p><div style="overflow-x:auto"><table><thead><tr><th>Staff</th><th>Role</th><th>Work done</th><th>Pay</th></tr></thead><tbody>${j.staff.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${s.count} ${s.role === "Presser" ? (s.count === 1 ? "piece" : "pieces") : (s.count === 1 ? "order" : "orders")}</td><td><b>₹${s.amount.toLocaleString("en-IN")}</b></td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">No completed work this month yet.</p>`;
   } catch (err) { v.innerHTML = `<p class="empty">${esc(err.message)}</p>`; }
 }
+async function plansView(v) {
+  v.innerHTML = `<p class="empty">Loading…</p>`;
+  let list;
+  try { list = (await call("plans")).plans; } catch (err) { v.innerHTML = `<p class="empty">${esc(err.message)}</p>`; return; }
+  const pend = list.filter(p => p.status === "Pending payment");
+  v.innerHTML = `<div class="kpis"><div class="kpi"><b>${list.filter(p => p.status === "Active").length}</b><span>Active plans</span></div><div class="kpi"><b style="color:var(--coral)">${pend.length}</b><span>Waiting for payment</span></div><div class="kpi"><b style="color:var(--green)">₹${list.filter(p => p.status === "Active").reduce((s,p) => s + p.price, 0).toLocaleString("en-IN")}</b><span>Active plan value</span></div></div>` +
+    (list.length ? list.map((p,i) => `<div class="card"><div class="top"><div><h3>${esc(p.name)} <span class="mut">· ${esc(p.planId)}</span></h3><div class="mut">${esc(p.plan)} · ${p.pieces} pcs · ₹${p.price}${p.area ? " · " + esc(p.area) : ""}</div></div><span class="chip ${p.status === "Active" ? "PAID" : p.status === "Pending payment" ? "UNPAID" : "CANCELLED"}">${esc(p.status)}</span></div>
+      ${p.status === "Active" ? `<div style="margin-top:8px"><div style="background:var(--bg);border-radius:6px;height:10px"><div style="width:${Math.round(p.used/p.pieces*100)}%;background:var(--blue);height:10px;border-radius:6px"></div></div><div class="mut" style="margin-top:4px">${p.used} used · <b>${p.remaining} left</b> · valid until ${esc(fmtDate(p.expires))}</div></div>` : ""}
+      <div class="acts">${p.status === "Pending payment" ? `<button class="btn g main" data-act="${i}">Payment received · activate</button>` : ""}${p.phone ? `<a class="btn l s" href="tel:+91${esc(p.phone)}">Call</a><a class="btn l s" href="https://wa.me/91${esc(p.phone)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}</div></div>`).join("") : `<p class="empty">No plans sold yet.</p>`);
+  v.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => { const p = list[b.dataset.act]; let pay = "";
+    dialog(`<h2>Activate ${esc(p.plan)} plan · ${esc(p.name)}</h2><p class="mut" style="margin:0">Confirm you received <b>₹${p.price}</b>. The 30 days start today.</p><div class="choice">${["UPI","Cash"].map(x => `<button type="button" class="btn l" data-pay="${x}">${x}</button>`).join("")}</div>`,
+      async () => { if (!pay) throw new Error("Choose how they paid"); const j = await call("activatePlan", { planId: p.planId, paidBy: pay });
+        $("dlgBody").innerHTML = `<h2>Plan activated</h2><p class="mut" style="margin:0">Send ${esc(p.name)} their confirmation.</p><a class="btn g" href="${esc(j.wa)}" target="_blank" rel="noopener">Send WhatsApp confirmation</a><button class="btn l" id="ok">Close</button>`;
+        $("ok").addEventListener("click", () => { $("dlg").close(); plansView(v); }); });
+    $("dlgBody").querySelectorAll("[data-pay]").forEach(x => x.addEventListener("click", () => { pay = x.dataset.pay; $("dlgBody").querySelectorAll("[data-pay]").forEach(y => y.className = "btn " + (y === x ? "" : "l")); })); }));
+}
 async function staffView(v) {
   v.innerHTML = `<p class="empty">Loading…</p>`;
   let list;
@@ -293,7 +311,7 @@ async function staffView(v) {
 }
 
 render();
-setInterval(() => { if (S.user && !$("dlg").open && !["earn","staff","pay"].includes(S.tab)) load(true); }, 60000);
+setInterval(() => { if (S.user && !$("dlg").open && !["earn","staff","pay","plans"].includes(S.tab)) load(true); }, 60000);
 }
 </script>
 </body>

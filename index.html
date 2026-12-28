@@ -9,7 +9,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1124);--soft:light-dark(#f3f5fc,#151a33);--ink:light-dark(#141a33,#eef1fb);--mut:light-dark(#4a5166,#aab3cf);--line:light-dark(#dce2f0,#2a3152);--blue:#2346d8;--blue2:light-dark(#2346d8,#7f99ff);--coral:#d9452a;--green:#16a34a;--card:light-dark(#ffffff,#1a2040)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.1;margin:0}h2{font-size:clamp(26px,4.2vw,40px);font-weight:800;letter-spacing:-.5px}
 .wrap{max-width:1160px;margin:0 auto;padding:0 18px}section{padding:clamp(44px,7vw,80px) 0}
@@ -118,9 +118,9 @@ nav .btn{min-height:42px;padding:8px 16px;font-size:15px;color:#fff}
 <div id="pp" role="tabpanel"><div class="plist" id="plist"></div></div>
 <div id="mp" role="tabpanel" class="plans">
 <h3 class="ptitle">Monthly plans</h3>
-<div class="plan"><div><h3>Basic</h3><small>30 pieces a month · singles &amp; couples</small></div><strong>₹649</strong></div>
-<div class="plan pop"><div><h3>Family<span class="tag">Popular</span></h3><small>60 pieces a month · family of 3–4</small></div><strong>₹1,249</strong></div>
-<div class="plan"><div><h3>Premium</h3><small>100 pieces a month · large families</small></div><strong>₹1,999</strong></div>
+<div class="plan"><div><h3>Basic</h3><small>30 pieces a month · singles &amp; couples</small><button type="button" class="btn wa" data-plan="Basic">Choose Basic</button></div><strong>₹649</strong></div>
+<div class="plan pop"><div><h3>Family<span class="tag">Popular</span></h3><small>60 pieces a month · family of 3–4</small><button type="button" class="btn" data-plan="Family" style="background:#fff;color:#141a33">Choose Family</button></div><strong>₹1,249</strong></div>
+<div class="plan"><div><h3>Premium</h3><small>100 pieces a month · large families</small><button type="button" class="btn wa" data-plan="Premium">Choose Premium</button></div><strong>₹1,999</strong></div>
 </div>
 </div></div></section>
 
@@ -165,61 +165,131 @@ nav .btn{min-height:42px;padding:8px 16px;font-size:15px;color:#fff}
 </div></section>
 
 <style>
-.bgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px;align-items:start}
-form{background:var(--soft);border-radius:22px;padding:clamp(16px,3vw,26px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-label{display:grid;gap:5px;font-weight:600;font-size:13.5px;align-content:start}
-input,select,textarea{font:16px Poppins,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;width:100%}
-textarea{min-height:76px;resize:vertical}.full{grid-column:1/-1}
-input:focus,select:focus,textarea:focus{border-color:var(--blue2);outline:0}
-.err{color:var(--coral);font-size:12.5px;font-weight:500;min-height:0}.err:empty{display:none}
-.perks{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.perks span{background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13.5px}
-.perks span::before{content:"✓ ";color:var(--green);font-weight:700}
-.alt{font-size:13.5px;color:var(--mut);margin:0;text-align:center}
-.alt button{font:600 13.5px Poppins,sans-serif;background:none;border:0;color:var(--blue2);text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:32px}
+#book{background:linear-gradient(180deg,var(--soft) 0,var(--soft) 100%)}
+.bk{max-width:860px;margin:0 auto}
+.bk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.wiz{background:var(--card);border-radius:26px;margin-top:20px;box-shadow:0 10px 40px rgba(20,26,51,.08);overflow:hidden;border:1px solid var(--line)}
+.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.prog button{all:unset;cursor:pointer;padding:14px 8px 12px;text-align:center;font-size:13px;font-weight:600;color:var(--mut);position:relative}
+.prog button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:transparent}
+.prog button b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--mut);font-size:12px;margin-right:6px}
+.prog button.on{color:var(--ink)}.prog button.on::after{background:var(--blue)}.prog button.on b{background:var(--blue);color:#fff}
+.prog button.done b{background:var(--green);color:#fff}
+.prog button:focus-visible{outline:3px solid var(--blue2);outline-offset:-3px}
+.pane{padding:clamp(16px,3vw,28px)}
+.pane h3{font-size:clamp(20px,2.6vw,24px);margin:0 0 4px}.pane .sub{color:var(--mut);margin:0 0 16px;font-size:14.5px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.mode{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;min-height:24px}
+.mode[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.mode:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:8px;transition:border-color .15s,background .15s}
+.tile.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,var(--card))}
+.tile .ic{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--blue2)}
+.tile.on .ic{background:var(--blue);color:#fff}
+.tile b{font-size:14.5px;line-height:1.2}.tile small{color:var(--mut);font-size:13px}
+.tq{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:3px}
+.tq button{width:38px;height:38px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:700 20px Poppins,sans-serif;cursor:pointer}
+.tq output{font-weight:700;font-size:16px;min-width:24px;text-align:center}
+.addons{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.addon{all:unset;cursor:pointer;border:1.5px dashed var(--line);border-radius:12px;padding:8px 12px;font-size:13.5px;font-weight:500}
+.addon[aria-pressed=true]{border-style:solid;border-color:var(--green);color:var(--green);font-weight:600}
+.addon:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.plannote{background:color-mix(in srgb,var(--green) 10%,var(--card));border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14.5px}
+.foot{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(16px,3vw,28px);background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.foot .sum{font-size:13.5px;color:var(--mut);line-height:1.3}.foot .sum b{display:block;font-size:19px;color:var(--ink)}
+.foot .row{display:flex;gap:8px}.foot .btn{min-height:50px}
+.back{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}
+.pane label{display:grid;gap:5px;font-weight:600;font-size:13.5px;align-content:start}
+.pane input,.pane select,.pane textarea{font:16px Poppins,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;width:100%}
+.pane textarea{min-height:76px;resize:vertical}
+.pane input:focus,.pane select:focus,.pane textarea:focus{border-color:var(--blue2);outline:0}
+.err{color:var(--coral);font-size:12.5px;font-weight:500}.err:empty{display:none}
 .loc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.locbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 14px;border-radius:12px;border:2px dashed var(--blue2);background:var(--card);color:var(--blue2);font:600 14.5px Poppins,sans-serif;cursor:pointer}
+.locbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 14px;border-radius:12px;border:2px dashed var(--blue2);background:var(--card);color:var(--blue2);font:600 14.5px Poppins,sans-serif;cursor:pointer}
 .locbtn.ok{border-style:solid;border-color:var(--green);color:var(--green)}
 .locmsg{font-size:13px;color:var(--mut)}.locmsg a{color:var(--blue2);font-weight:600}
-.chk{display:flex!important;align-items:center;gap:10px;font-size:14.5px!important}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--blue)}
-.picker{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
-.ph b{display:block;font-size:15px}.ph span{font-size:12.5px;color:var(--mut)}
-.plist2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;margin-top:6px}
-.pi{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-.pi small{color:var(--mut);font-size:12.5px;display:block}
-.qs{display:flex;align-items:center;gap:4px;flex:none}.qs button{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:700 18px Poppins,sans-serif;cursor:pointer;line-height:1}
-.qs output{width:22px;text-align:center;font-weight:700}.pi.on{color:var(--blue2)}.pi.on output{color:var(--blue2)}
-.ptot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}.ptot b{font-size:20px}
-@media(max-width:560px){.plist2{grid-template-columns:1fr}}
-@media(max-width:860px){.bgrid{grid-template-columns:1fr;gap:20px}}
-@media(max-width:380px){form{grid-template-columns:1fr}}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;font-size:14.5px!important}.chk input{width:22px!important;height:22px;min-height:0!important;accent-color:var(--blue)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;scrollbar-width:none}.days::-webkit-scrollbar{display:none}
+.day{all:unset;cursor:pointer;flex:none;scroll-snap-align:start;width:72px;text-align:center;border:2px solid var(--line);border-radius:16px;padding:10px 0}
+.day small{display:block;font-size:12px;color:var(--mut);font-weight:600}.day b{display:block;font-size:22px;line-height:1.2}.day span{font-size:12px;color:var(--mut)}
+.day[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}.day[aria-pressed=true] small,.day[aria-pressed=true] span{color:#dce4ff}
+.day:focus-visible,.slot:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.slot{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.slot svg{flex:none;color:var(--blue2)}.slot b{display:block}.slot span{font-size:13px;color:var(--mut)}
+.slot[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--card))}
+.review{background:var(--soft);border-radius:18px;padding:16px;display:grid;gap:12px;margin-top:16px}
+.review h4{margin:0 0 4px;font-size:13px;color:var(--mut);font-weight:600}
+.review p{margin:0;font-size:14.5px}.review .ln{display:flex;justify-content:space-between;gap:10px;font-size:14.5px}
+.review .tt{display:flex;justify-content:space-between;font-weight:700;font-size:17px;border-top:1px dashed var(--line);padding-top:8px}
+.review .ed{all:unset;cursor:pointer;color:var(--blue2);font-size:13px;font-weight:600;float:right}
+.okscr{padding:clamp(22px,4vw,40px);text-align:center}
+.tick{width:86px;height:86px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 14px;animation:pop .45s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.okscr h3{font-size:clamp(24px,3.4vw,32px);margin:0}.bid{display:inline-block;background:var(--soft);border-radius:12px;padding:8px 16px;font-weight:700;font-size:20px;letter-spacing:.5px;margin:12px 0 4px}
+.next{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0;text-align:left}
+.next div{background:var(--soft);border-radius:14px;padding:12px}.next b{display:block;font-size:14px}.next span{font-size:12.5px;color:var(--mut)}
+.next i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;margin-bottom:6px}
+.dacts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.wb{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,var(--blue) 8%,var(--card));border:1px solid color-mix(in srgb,var(--blue) 25%,transparent);border-radius:18px;padding:14px 16px;margin-top:18px}
+.wb b{font-size:16px}.wb p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}.wb .row{display:flex;gap:8px;flex-wrap:wrap}
+.wb .btn{min-height:44px;padding:8px 14px;font-size:14.5px}
+.pinfo{font-size:13.5px;margin-top:8px}
+@media(max-width:640px){.g2,.slots{grid-template-columns:1fr}.next{grid-template-columns:repeat(2,minmax(0,1fr))}.prog button{font-size:0;padding:12px 4px}.prog button b{margin:0;font-size:12px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .btn{padding:12px 16px}}
 </style>
-<section id="book"><div class="wrap"><div class="bgrid">
-<div>
-<h2>Book your pickup</h2>
-<p class="lead">Fill this in and tap the button. WhatsApp opens with your booking written out. Press send and we'll confirm your slot.</p>
-<div class="perks"><span>No app needed</span><span>Slots 7–10 am &amp; 6–9 pm</span><span>Pay on delivery</span></div>
+<section id="book"><div class="wrap"><div class="bk">
+<div class="bk-head"><div><h2>Book a pickup</h2><p class="lead">Four quick steps. Your confirmation comes on WhatsApp.</p></div></div>
+<div class="wb" id="wb" hidden><div><b id="wbt">Welcome back!</b><p id="wbs"></p><div class="pinfo" id="wbp" aria-live="polite"></div></div><div class="row"><button type="button" class="btn wa" id="reo">Repeat last order</button><button type="button" class="btn ghost" id="pbal" style="color:var(--ink)">My plan &amp; orders</button></div></div>
+<div class="wiz" id="wiz">
+<div class="prog" id="prog" role="tablist">
+<button type="button" data-s="0" class="on"><b>1</b>Clothes</button><button type="button" data-s="1"><b>2</b>Address</button><button type="button" data-s="2"><b>3</b>Time</button><button type="button" data-s="3"><b>4</b>Confirm</button>
 </div>
-<form id="f" novalidate>
-<label class="full">Your name<input id="nm" autocomplete="name" placeholder="e.g. Priya" aria-describedby="e-nm"><span class="err" id="e-nm" aria-live="polite"></span></label>
-<label>WhatsApp number<input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" aria-describedby="e-ph"><span class="err" id="e-ph" aria-live="polite"></span></label>
+<div class="pane" data-pane="0">
+<h3>What are you sending?</h3><p class="sub">Tap + for each item. We recount everything at pickup.</p>
+<div class="modes"><button type="button" class="mode" data-m="items" aria-pressed="true">Select items</button><button type="button" class="mode" data-m="count" aria-pressed="false">Count at pickup</button><button type="button" class="mode" data-m="plan" aria-pressed="false">Use my monthly plan</button></div>
+<div class="plannote" id="pnote" hidden></div>
+<div class="tiles" id="tiles"></div>
+<div class="addons"><button type="button" class="addon" data-x="Express 3-hour" aria-pressed="false">+ Express 3-hour (+50%)</button><button type="button" class="addon" data-x="Starch finish" aria-pressed="false">+ Starch finish</button><button type="button" class="addon" data-x="Saree pre-pleating" aria-pressed="false">+ Saree pre-pleating</button><button type="button" class="addon" data-x="Gift box packing" aria-pressed="false">+ Gift box packing</button></div>
+</div>
+<div class="pane" data-pane="1" hidden>
+<h3>Where should we pick up?</h3><p class="sub">Share your location so our partner finds you first time.</p>
+<div class="g2">
 <label>Area<select id="ar" aria-describedby="e-ar"><option value="">Choose your area</option></select><span class="err" id="e-ar" aria-live="polite"></span></label>
+<div class="loc" style="align-self:end"><button type="button" class="locbtn" id="gl1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Share my current location</span></button></div>
+<span class="locmsg full" id="lm1" aria-live="polite"></span>
 <label class="full">Pickup address<textarea id="ad" autocomplete="street-address" placeholder="Flat, building, street, landmark" aria-describedby="e-ad"></textarea><span class="err" id="e-ad" aria-live="polite"></span></label>
-<div class="full loc"><button type="button" class="locbtn" id="gl1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Share my current location for pickup</button><span class="locmsg" id="lm1" aria-live="polite">Helps our partner find you exactly.</span></div>
 <label class="full chk"><input type="checkbox" id="dd"> Deliver to a different address</label>
 <div class="full" id="dropbox" hidden><label>Delivery address<textarea id="da" placeholder="Flat, building, street, landmark" aria-describedby="e-da"></textarea><span class="err" id="e-da" aria-live="polite"></span></label>
-<div class="loc" style="margin-top:8px"><button type="button" class="locbtn" id="gl2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Use my current location for delivery</button><span class="locmsg" id="lm2" aria-live="polite">Only if you are at the delivery address now.</span></div></div>
-<label>Service<select id="sv"><option value="Regular ironing">Ironing</option><option value="Monthly plan: Basic ₹649">Plan: Basic</option><option value="Monthly plan: Family ₹1,249">Plan: Family</option><option value="Monthly plan: Premium ₹1,999">Plan: Premium</option><option value="Saree pre-pleating / silk">Saree / silk</option><option value="Express 3-hour">Express 3-hour</option><option value="Wedding wardrobe">Wedding</option></select></label>
-<div class="full picker"><div class="ph"><b>What are you sending?</b><span>Tap + for each item. We recount at pickup.</span></div><div class="plist2" id="pk"></div>
-<div class="ptot"><span id="pkn">No items yet</span><b id="pka">₹0</b></div></div>
-<label>Pickup date<input id="dt" type="date" aria-describedby="e-dt"><span class="err" id="e-dt" aria-live="polite"></span></label>
-<label>Time slot<select id="sl"><option value="Morning 7–10 am">7–10 am</option><option value="Evening 6–9 pm">6–9 pm</option></select></label>
-<label class="full">Anything else? (optional)<input id="nt" placeholder="e.g. starch on kurtas"></label>
-<div class="full" style="display:grid;gap:8px">
-<a class="btn wa" id="go" href="#book" target="_blank" rel="noopener" style="width:100%">Send booking on WhatsApp</a>
-<p class="alt">WhatsApp didn't open? Message <b id="num"></b> or <button type="button" id="cp">copy booking text</button> <span id="cpm" aria-live="polite"></span></p>
+<div class="loc" style="margin-top:8px"><button type="button" class="locbtn" id="gl2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Use my location for delivery</span></button><span class="locmsg" id="lm2" aria-live="polite">Only if you're at the delivery address now.</span></div></div>
 </div>
-</form>
+</div>
+<div class="pane" data-pane="2" hidden>
+<h3>When should we come?</h3><p class="sub">Choose a day and a 3-hour slot. Our partner calls 10 minutes before.</p>
+<div class="days" id="days"></div>
+<div class="slots">
+<button type="button" class="slot" data-sl="Morning 7–10 am" aria-pressed="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><div><b>Morning</b><span>7 – 10 am</span></div></button>
+<button type="button" class="slot" data-sl="Evening 6–9 pm" aria-pressed="false"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg><div><b>Evening</b><span>6 – 9 pm</span></div></button>
+</div>
+<label style="margin-top:16px">Anything we should know? (optional)<input id="nt" placeholder="e.g. no crease on jeans, gate code 1234"></label>
+</div>
+<div class="pane" data-pane="3" hidden>
+<h3>Confirm your booking</h3><p class="sub">Check everything, add your details and confirm.</p>
+<div class="g2">
+<label>Your name<input id="nm" autocomplete="name" placeholder="e.g. Priya" aria-describedby="e-nm"><span class="err" id="e-nm" aria-live="polite"></span></label>
+<label>WhatsApp number<input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" aria-describedby="e-ph"><span class="err" id="e-ph" aria-live="polite"></span></label>
+</div>
+<div class="review" id="rev"></div>
+<p class="err" id="e-sub" aria-live="polite" style="margin-top:10px"></p>
+</div>
+<div class="okscr" id="done" hidden></div>
+<div class="foot" id="foot"><div class="sum" id="sum"><b>0 items</b>Pickup &amp; delivery free</div><div class="row"><button type="button" class="btn back" id="prev" hidden>Back</button><button type="button" class="btn wa" id="next">Next</button></div></div>
+</div>
 </div></div></section>
+
+<dialog id="pdlg" style="border:0;border-radius:24px;padding:0;width:min(480px,94vw);max-height:92vh;background:var(--card);color:var(--ink)"><div id="pbody" style="padding:22px;display:grid;gap:12px"></div></dialog>
+<style>#pdlg::backdrop{background:rgba(20,26,51,.55)}#pbody label{display:grid;gap:5px;font-weight:600;font-size:13.5px}#pbody input,#pbody select,#pbody textarea{font:16px Poppins,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;width:100%}.plan .btn{min-height:42px;padding:8px 16px;font-size:14.5px;margin-top:10px}</style>
 
 <style>
 #track .tbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;margin-top:18px;max-width:760px}
@@ -279,109 +349,242 @@ footer .logo{color:#fff}footer p{margin:0;font-size:14px}
 <script>
 {
 const WA_NUMBER = "919226832367";
-// Paste your Google Apps Script web app URL here to save every booking to Google Sheets
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbz2Aq3wUEVoatHPMGL1TROcI6U9WRff26xFwNLDFUy47MLbQkZ69LglGisyTgsy2bYlRA/exec";
-const PRICES = [["Shirt",22],["Trouser / jeans",22],["T-shirt",18],["Kurta",25],["Kids wear",15],["Dupatta",15],["Salwar suit",50],["Cotton saree",65],["Silk saree",120],["Bedsheet, single",35],["Bedsheet, double",50],["Blazer / coat",100],["Lehenga",250],["Gift box",20]];
+const API = "https://script.google.com/macros/s/AKfycbz2Aq3wUEVoatHPMGL1TROcI6U9WRff26xFwNLDFUy47MLbQkZ69LglGisyTgsy2bYlRA/exec";
+const PRICES = [["Shirt",22,"top"],["Trouser / jeans",22,"pant"],["T-shirt",18,"top"],["Kurta",25,"top"],["Kids wear",15,"kid"],["Dupatta",15,"saree"],["Salwar suit",50,"top"],["Cotton saree",65,"saree"],["Silk saree",120,"saree"],["Bedsheet, single",35,"sheet"],["Bedsheet, double",50,"sheet"],["Blazer / coat",100,"coat"],["Lehenga",250,"saree"],["Gift box",20,"box"]];
+const ICONS = {
+ top: '<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0Z"/>',
+ pant: '<path d="M7 3h10l1 18h-4l-2-11-2 11H6Z"/>',
+ kid: '<path d="M9 5 6 7l1.5 3L9 9.5V18h6V9.5l1.5.5L18 7l-3-2a3 3 0 0 1-6 0Z"/>',
+ saree: '<path d="M5 4h14v4c-3 0-5 2-5 5v7H5Z"/><path d="M14 13c2 0 4 1 5 3"/>',
+ sheet: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+ coat: '<path d="M8 3 4 6v15h5l3-7 3 7h5V6l-4-3-4 6Z"/>',
+ box: '<rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8v12M4 12h16M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/>'
+};
 const AREAS = ["Dharampeth","Ramdaspeth","Shivaji Nagar","Bajaj Nagar","Laxmi Nagar","Shankar Nagar","Gokulpeth","Civil Lines","Pratap Nagar","Trimurti Nagar","Khamla","Jaitala","Ravi Nagar","Manish Nagar","Wardha Road","Somalwada","Besa","Beltarodi","Narendra Nagar","Chhatrapati Nagar","Ajni","Manewada","Hudkeshwar","Narsala","Other area"];
+const PLANS = { Basic: [30,649], Family: [60,1249], Premium: [100,1999] };
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let UPI = "";
+const api = async (action, extra) => { const r = await fetch(API, { method: "POST", body: JSON.stringify({ action, ...extra }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || "Something went wrong"); return j; };
+api("config").then(j => { if (j.upi && !/yourname/.test(j.upi)) UPI = j.upi; }).catch(() => {});
+
+// ---------- page basics ----------
 $("plist").innerHTML = PRICES.map(([n,p]) => `<div><span>${n}</span><b>₹${p}</b></div>`).join("");
 $("ar").innerHTML += AREAS.map(a => `<option>${a}</option>`).join("");
 const show = "+91 92268 32367";
-$("num").textContent = show; $("num2").textContent = show;
+$("num2").textContent = show;
 $("callTop").href = `tel:+${WA_NUMBER}`;
 const mq = matchMedia("(max-width:860px)");
 const tab = which => { const a = which === "pp"; $("t1").setAttribute("aria-selected", a); $("t2").setAttribute("aria-selected", !a); $("pp").hidden = mq.matches && !a; $("mp").hidden = mq.matches && a; };
 $("t1").addEventListener("click", () => tab("pp")); $("t2").addEventListener("click", () => tab("mp"));
 mq.addEventListener("change", () => tab($("t2").getAttribute("aria-selected") === "true" ? "mp" : "pp")); tab("pp");
-const d = new Date(); d.setDate(d.getDate()+1);
 const iso = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
-$("dt").min = iso(new Date()); if(!$("dt").value) $("dt").value = iso(d);
 const fmt = s => { if(!s) return ""; const [y,m,dd] = s.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}); };
-let orderId = "";
-const qty = PRICES.map(() => 0);
-const loc = { p: "", d: "" };
-$("pk").innerHTML = PRICES.map(([n,pr],i) => `<div class="pi" id="pi${i}"><span>${n}<small>₹${pr}</small></span><span class="qs"><button type="button" data-m="${i}" aria-label="One less ${n}">−</button><output id="qo${i}">0</output><button type="button" data-p="${i}" aria-label="One more ${n}">+</button></span></div>`).join("");
-const pieces = () => qty.reduce((a,b) => a+b, 0);
-const total = () => qty.reduce((s,q,i) => s + q*PRICES[i][1], 0);
-const itemList = () => PRICES.map(([n],i) => qty[i] ? `${n} x${qty[i]}` : "").filter(Boolean).join(", ");
-const drawQty = () => { qty.forEach((q,i) => { $("qo"+i).textContent = q; $("pi"+i).classList.toggle("on", q > 0); }); const n = pieces(); $("pkn").textContent = n ? `${n} piece${n>1?"s":""}` : "No items yet"; $("pka").textContent = `₹${total()}`; update(); };
-$("pk").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; const i = +(b.dataset.p ?? b.dataset.m); qty[i] = Math.max(0, qty[i] + (b.dataset.p !== undefined ? 1 : -1)); drawQty(); });
+const newId = () => { const n = new Date(); return "CC-" + String(n.getFullYear()).slice(2) + String(n.getMonth()+1).padStart(2,"0") + String(n.getDate()).padStart(2,"0") + "-" + Math.random().toString(36).slice(2,6).toUpperCase(); };
+
+// ---------- booking state ----------
+const B = { step: 0, mode: "items", qty: PRICES.map(() => 0), addons: [], loc: { p: "", d: "" }, date: "", slot: "Morning 7–10 am", plan: null };
+const me = store.get("cc_customer");
+const pieces = () => B.qty.reduce((a,b) => a+b, 0);
+const total = () => { const t = B.qty.reduce((s,q,i) => s + q*PRICES[i][1], 0); return B.addons.includes("Express 3-hour") ? Math.round(t*1.5) : t; };
+const itemList = () => PRICES.map(([n],i) => B.qty[i] ? `${n} x${B.qty[i]}` : "").filter(Boolean).join(", ");
+const service = () => (B.mode === "plan" ? "Monthly plan" : "Regular ironing") + (B.addons.length ? " + " + B.addons.join(", ") : "");
+
+$("tiles").innerHTML = PRICES.map(([n,p,ic],i) => `<div class="tile" id="t${i}"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[ic]}</svg></span><div><b>${n}</b><br><small>₹${p} per piece</small></div><div class="tq"><button type="button" data-m="${i}" aria-label="One less ${n}">−</button><output id="q${i}">0</output><button type="button" data-p="${i}" aria-label="One more ${n}">+</button></div></div>`).join("");
+$("tiles").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const i = +(b.dataset.p ?? b.dataset.m); B.qty[i] = Math.max(0, B.qty[i] + (b.dataset.p !== undefined ? 1 : -1)); drawQty(); });
+const drawQty = () => { B.qty.forEach((q,i) => { $("q"+i).textContent = q; $("t"+i).classList.toggle("on", q > 0); }); foot(); };
+document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => { B.mode = b.dataset.m; document.querySelectorAll(".mode").forEach(x => x.setAttribute("aria-pressed", x === b)); $("tiles").hidden = B.mode === "count"; planNote(); foot(); }));
+document.querySelectorAll(".addon").forEach(b => b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); B.addons = on ? [...B.addons, b.dataset.x] : B.addons.filter(x => x !== b.dataset.x); foot(); }));
+const planNote = () => {
+ const n = $("pnote"); n.hidden = B.mode !== "plan";
+ n.innerHTML = B.plan ? `<b>${esc(B.plan.plan)} plan:</b> ${B.plan.remaining} pieces left until ${esc(fmt(B.plan.expires))}. Pieces in this pickup come off your plan.` : `Pieces come off your active monthly plan at pickup. No plan yet? <a href="#prices">Choose a plan</a>.`;
+};
+
+// days
+const days = [...Array(7)].map((_,i) => { const d = new Date(); d.setDate(d.getDate()+i); return d; });
+B.date = iso(days[new Date().getHours() >= 18 ? 1 : 0]);
+$("days").innerHTML = days.map((d,i) => `<button type="button" class="day" data-d="${iso(d)}" aria-pressed="${iso(d)===B.date}"><small>${i===0?"Today":i===1?"Tomorrow":d.toLocaleDateString("en-IN",{weekday:"short"})}</small><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-IN",{month:"short"})}</span></button>`).join("");
+$("days").addEventListener("click", e => { const b = e.target.closest(".day"); if (!b) return; B.date = b.dataset.d; document.querySelectorAll(".day").forEach(x => x.setAttribute("aria-pressed", x === b)); });
+document.querySelectorAll(".slot").forEach(b => b.addEventListener("click", () => { B.slot = b.dataset.sl; document.querySelectorAll(".slot").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+
+// location
 const mapUrl = (la,ln) => `https://maps.google.com/?q=${la.toFixed(6)},${ln.toFixed(6)}`;
 const getLoc = (k, btn, msg) => {
- if (!navigator.geolocation) { $(msg).textContent = "Your browser can't share location. Please write a landmark in the address."; return; }
- $(btn).disabled = true; $(msg).textContent = "Finding your location… allow access if asked.";
+ if (!navigator.geolocation) { $(msg).textContent = "Your browser can't share location. Please add a landmark in the address."; return; }
+ $(btn).disabled = true; $(msg).textContent = "Finding your location… allow access if your phone asks.";
  navigator.geolocation.getCurrentPosition(p => {
-  loc[k] = mapUrl(p.coords.latitude, p.coords.longitude);
-  $(btn).disabled = false; $(btn).classList.add("ok"); $(btn).lastChild.textContent = k === "p" ? "Pickup location added" : "Delivery location added";
-  $(msg).innerHTML = `Accurate to about ${Math.round(p.coords.accuracy)} m · <a href="${loc[k]}" target="_blank" rel="noopener">check on map</a>`; update();
- }, err => { $(btn).disabled = false; $(msg).textContent = err.code === 1 ? "Location access was blocked. Allow it in your browser settings, or write a landmark in the address." : "Couldn't get your location. Try again outdoors, or write a landmark."; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  B.loc[k] = mapUrl(p.coords.latitude, p.coords.longitude);
+  $(btn).disabled = false; $(btn).classList.add("ok"); $(btn).querySelector("span").textContent = k === "p" ? "Pickup location added" : "Delivery location added";
+  $(msg).innerHTML = `Accurate to about ${Math.max(1, Math.round(p.coords.accuracy))} m · <a href="${B.loc[k]}" target="_blank" rel="noopener">check on map</a>`;
+ }, err => { $(btn).disabled = false; $(msg).textContent = err.code === 1 ? "Location access was blocked. Allow it in your browser settings, or add a landmark in the address." : "Couldn't get your location. Try again, or add a landmark."; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
 };
 $("gl1").addEventListener("click", () => getLoc("p","gl1","lm1"));
 $("gl2").addEventListener("click", () => getLoc("d","gl2","lm2"));
-$("dd").addEventListener("change", () => { $("dropbox").hidden = !$("dd").checked; update(); });
-const newId = () => { const n = new Date(); return "CC-" + String(n.getFullYear()).slice(2) + String(n.getMonth()+1).padStart(2,"0") + String(n.getDate()).padStart(2,"0") + "-" + Math.random().toString(36).slice(2,6).toUpperCase(); };
-const dropText = () => $("dd").checked ? `${$("da").value.trim()}${loc.d ? " " + loc.d : ""}` : "";
-const text = () => [
- "*Clothcare booking*",
- orderId ? `Booking ID: *${orderId}*` : "",
- `Name: ${$("nm").value.trim()}`,
- `Phone: ${$("ph").value.trim()}`,
- `Service: ${$("sv").value}`,
- "",
- "*Items*",
- pieces() ? PRICES.map(([n,pr],i) => qty[i] ? `• ${n} x${qty[i]} = ₹${qty[i]*pr}` : "").filter(Boolean).join("\n") : "• To be counted at pickup",
- pieces() ? `*Total: ${pieces()} pieces, ₹${total()}*` : "",
- pieces() ? "(Final amount confirmed after counting at pickup)" : "",
- "",
- `*Pickup:* ${fmt($("dt").value)}, ${$("sl").value}`,
- `Area: ${$("ar").value}`,
- `Address: ${$("ad").value.trim()}`,
- loc.p ? `Location: ${loc.p}` : "",
- `*Delivery:* ${$("dd").checked ? $("da").value.trim() : "Same as pickup address"}`,
- $("dd").checked && loc.d ? `Delivery location: ${loc.d}` : "",
- $("nt").value.trim() ? `Note: ${$("nt").value.trim()}` : ""
-].filter((x,i,a) => x !== "" || (a[i-1] !== "" && i > 0)).join("\n").replace(/\n+$/,"");
-const update = () => { $("go").href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text())}`; };
-const rules = [["nm","Enter your name"],["ph","Enter a 10-digit mobile number"],["ar","Choose your area"],["ad","Enter your pickup address"],["da","Enter the delivery address"],["dt","Choose a pickup date"]];
-const check = () => { let ok = true; rules.forEach(([id,msg]) => { if (id === "da" && !$("dd").checked) { $("e-da").textContent = ""; return; } const val = $(id).value.trim(); const bad = id === "ph" ? !/^[6-9]\d{9}$/.test(val.replace(/\D/g,"").slice(-10)) : !val; $("e-"+id).textContent = bad ? msg : ""; if(bad && ok){ ok = false; $(id).focus(); } }); return ok; };
-$("f").addEventListener("input", e => { update(); const er = $("e-"+e.target.id); if(er) er.textContent = ""; });
-$("f").addEventListener("change", update);
-$("f").addEventListener("submit", e => e.preventDefault());
-const save = () => {
- if (!SHEET_URL) return;
- const body = new URLSearchParams({ id: orderId, name: $("nm").value.trim(), phone: $("ph").value.replace(/\D/g,"").slice(-10), area: $("ar").value, address: $("ad").value.trim() + (loc.p ? "\nLocation: " + loc.p : ""), service: $("sv").value, pieces: pieces() ? `${pieces()} pcs, est. Rs ${total()}` : "Count at pickup", date: $("dt").value, slot: $("sl").value,
- note: [pieces() ? `Items: ${itemList()}` : "", pieces() ? `Est: Rs ${total()}` : "", $("dd").checked ? `Drop: ${dropText()}` : "", $("nt").value.trim() ? `Customer note: ${$("nt").value.trim()}` : ""].filter(Boolean).join(" | ") });
- let fr = document.getElementById("sink");
- if (!fr) { fr = document.createElement("iframe"); fr.name = fr.id = "sink"; fr.hidden = true; document.body.appendChild(fr); }
- const f = document.createElement("form");
- f.method = "POST"; f.action = SHEET_URL; f.target = "sink"; f.hidden = true;
- for (const [k, v] of body) { const i = document.createElement("input"); i.type = "hidden"; i.name = k; i.value = v; f.appendChild(i); }
- document.body.appendChild(f); f.submit(); f.remove();
-};
-$("go").addEventListener("click", e => { if(!check()) { e.preventDefault(); return; } orderId = newId(); update(); save(); setTimeout(() => { orderId = ""; update(); }, 1500); });
-$("cp").addEventListener("click", async () => { if(!check()) return; try { await navigator.clipboard.writeText(text()); $("cpm").textContent = "Copied. Paste it in WhatsApp."; } catch { $("cpm").textContent = "Couldn't copy. Please type it in WhatsApp."; } });
-update();
+$("dd").addEventListener("change", () => { $("dropbox").hidden = !$("dd").checked; });
+$("lm1").textContent = "Helps our partner reach you without calling for directions.";
 
+// ---------- steps ----------
+const panes = [...document.querySelectorAll(".pane")];
+const err = (id, msg) => { $("e-"+id).textContent = msg || ""; if (msg) $(id).focus(); return !msg; };
+const validate = s => {
+ if (s === 0) { if (B.mode === "items" && !pieces()) { alert0(); return false; } return true; }
+ if (s === 1) { const a = err("ar", $("ar").value ? "" : "Choose your area"); const b = err("ad", $("ad").value.trim() ? "" : "Enter your pickup address"); const c = !$("dd").checked || err("da", $("da").value.trim() ? "" : "Enter the delivery address"); return a && b && c; }
+ if (s === 3) { const a = err("nm", $("nm").value.trim() ? "" : "Enter your name"); const b = err("ph", /^[6-9]\d{9}$/.test($("ph").value.replace(/\D/g,"").slice(-10)) ? "" : "Enter a 10-digit mobile number"); return a && b; }
+ return true;
+};
+const alert0 = () => { $("sum").innerHTML = `<b style="color:var(--coral)">Add at least one item</b>or choose "Count at pickup"`; };
+const go = s => {
+ B.step = s;
+ panes.forEach(p => p.hidden = +p.dataset.pane !== s);
+ document.querySelectorAll("#prog button").forEach((b,i) => { b.classList.toggle("on", i === s); b.classList.toggle("done", i < s); });
+ $("prev").hidden = s === 0; $("next").textContent = s === 3 ? "Confirm booking" : "Next";
+ if (s === 3) review();
+ foot();
+ $("wiz").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" });
+};
+$("next").addEventListener("click", () => { if (!validate(B.step)) return; if (B.step < 3) go(B.step + 1); else submit(); });
+$("prev").addEventListener("click", () => go(Math.max(0, B.step - 1)));
+document.querySelectorAll("#prog button").forEach((b,i) => b.addEventListener("click", () => { if (i <= B.step) return go(i); for (let s = B.step; s < i; s++) if (!validate(s)) return go(s); go(i); }));
+function foot() {
+ const n = pieces();
+ const what = B.mode === "count" ? "Count at pickup" : B.mode === "plan" ? (n ? `${n} pieces from your plan` : "Monthly plan pickup") : n ? `${n} piece${n>1?"s":""}` : "No items yet";
+ const money = B.mode === "plan" ? "Covered by plan" : B.mode === "count" ? "Pay after counting" : `₹${total()}`;
+ $("sum").innerHTML = `<b>${money}</b>${what}${B.addons.length ? " · " + B.addons.length + " add-on" + (B.addons.length > 1 ? "s" : "") : ""}`;
+}
+function review() {
+ const n = pieces();
+ const rows = PRICES.map(([nm,p],i) => B.qty[i] ? `<div class="ln"><span>${nm} × ${B.qty[i]}</span><span>₹${B.qty[i]*p}</span></div>` : "").join("");
+ $("rev").innerHTML = `<div><button type="button" class="ed" data-go="0">Edit</button><h4>Clothes</h4>${B.mode === "count" ? "<p>We'll count your clothes at pickup.</p>" : rows || "<p>Monthly plan pickup</p>"}
+  ${B.addons.length ? `<div class="ln"><span>Add-ons</span><span>${esc(B.addons.join(", "))}</span></div>` : ""}
+  ${n && B.mode !== "plan" ? `<div class="tt"><span>${n} pieces</span><span>₹${total()}</span></div><p style="font-size:12.5px;color:var(--mut)">Final amount confirmed after counting at pickup. Pickup &amp; delivery free.</p>` : ""}
+  ${B.mode === "plan" ? `<p>${B.plan ? `Covered by your ${esc(B.plan.plan)} plan (${B.plan.remaining} pieces left).` : "Comes off your monthly plan."}</p>` : ""}</div>
+  <div><button type="button" class="ed" data-go="2">Edit</button><h4>Pickup</h4><p><b>${esc(fmt(B.date))}, ${esc(B.slot)}</b></p></div>
+  <div><button type="button" class="ed" data-go="1">Edit</button><h4>Address</h4><p>${esc($("ad").value.trim())}, ${esc($("ar").value)}${B.loc.p ? " · 📍 location shared" : ""}</p>
+  ${$("dd").checked ? `<p style="margin-top:6px"><b>Deliver to:</b> ${esc($("da").value.trim())}${B.loc.d ? " · 📍" : ""}</p>` : `<p style="margin-top:4px;color:var(--mut);font-size:13.5px">Delivery to the same address</p>`}</div>`;
+ $("rev").querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+}
+
+// ---------- submit ----------
+const waText = id => [
+ "*Clothcare booking*", `Booking ID: *${id}*`, `Name: ${$("nm").value.trim()}`, `Service: ${service()}`, "",
+ "*Items*", B.mode === "count" || !pieces() ? "• To be counted at pickup" : PRICES.map(([n,pr],i) => B.qty[i] ? `• ${n} x${B.qty[i]} = ₹${B.qty[i]*pr}` : "").filter(Boolean).join("\n"),
+ pieces() && B.mode !== "plan" ? `*Total: ${pieces()} pieces, ₹${total()}*\n(Final amount confirmed after counting at pickup)` : B.mode === "plan" ? "Covered by my monthly plan" : "", "",
+ `*Pickup:* ${fmt(B.date)}, ${B.slot}`, `Address: ${$("ad").value.trim()}, ${$("ar").value}`, B.loc.p ? `Location: ${B.loc.p}` : "",
+ `*Delivery:* ${$("dd").checked ? $("da").value.trim() : "Same as pickup address"}`, $("dd").checked && B.loc.d ? `Delivery location: ${B.loc.d}` : "",
+ $("nt").value.trim() ? `Note: ${$("nt").value.trim()}` : ""
+].filter((x,i,a) => x !== "" || (i > 0 && a[i-1] !== "")).join("\n").replace(/\n+$/,"");
+
+async function submit() {
+ if (!validate(3)) return;
+ const id = newId(), phone = $("ph").value.replace(/\D/g,"").slice(-10), n = pieces();
+ const data = { id, name: $("nm").value.trim(), phone, area: $("ar").value, address: $("ad").value.trim() + (B.loc.p ? "\nLocation: " + B.loc.p : ""),
+  service: service(), pieces: B.mode === "count" || !n ? "Count at pickup" : `${n} pcs, est. Rs ${total()}`, date: B.date, slot: B.slot,
+  note: [n && B.mode !== "count" ? `Items: ${itemList()}` : "", n && B.mode === "items" ? `Est: Rs ${total()}` : "", $("dd").checked ? `Drop: ${$("da").value.trim()}${B.loc.d ? " " + B.loc.d : ""}` : "", $("nt").value.trim() ? `Customer note: ${$("nt").value.trim()}` : ""].filter(Boolean).join(" | ") };
+ $("next").disabled = true; $("next").textContent = "Confirming…"; $("e-sub").textContent = "";
+ let plan = null;
+ try { const j = await api("book", { data }); plan = j.plan; }
+ catch (e1) {
+  try { await fetch(API, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) }); }
+  catch { $("e-sub").textContent = "We couldn't confirm online. Please send your booking on WhatsApp instead."; }
+ }
+ store.set("cc_customer", { name: data.name, phone, area: data.area, address: $("ad").value.trim(), loc: B.loc.p, qty: B.qty, lastId: id, plan: plan || me?.plan || null });
+ $("next").disabled = false;
+ confirmScreen(id, plan);
+}
+function confirmScreen(id, plan) {
+ panes.forEach(p => p.hidden = true); $("prog").hidden = true; $("foot").hidden = true;
+ const wa = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText(id))}`;
+ const d = $("done"); d.hidden = false;
+ d.innerHTML = `<div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
+  <h3>Booking confirmed!</h3><div class="bid">${esc(id)}</div>
+  <p class="lead" style="margin:6px auto 0">Pickup <b>${esc(fmt(B.date))}, ${esc(B.slot)}</b>${pieces() && B.mode === "items" ? ` · ${pieces()} pieces · est. ₹${total()}` : ""}${plan ? `<br>${esc(plan.plan)} plan: ${plan.remaining} pieces left` : ""}</p>
+  <div class="next"><div><i>1</i><b>Confirmation</b><span>Tap below to get your summary on WhatsApp</span></div><div><i>2</i><b>Partner assigned</b><span>We confirm your pickup partner</span></div><div><i>3</i><b>Pickup</b><span>Counted at your door, slip given</span></div><div><i>4</i><b>Back in 24 hrs</b><span>Pressed, sealed, on hangers</span></div></div>
+  <div class="dacts"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">Get confirmation on WhatsApp</a><button type="button" class="btn ghost" id="trk" style="color:var(--ink)">Track this order</button><button type="button" class="btn ghost" id="again" style="color:var(--ink)">Book another</button></div>
+  <p style="font-size:13px;color:var(--mut);margin-top:14px">Save your booking ID. You can track it anytime under "Track order".</p>`;
+ $("trk").addEventListener("click", () => { $("tid").value = id; $("tph").value = $("ph").value; $("track").scrollIntoView(); $("tf").requestSubmit(); });
+ $("again").addEventListener("click", () => location.reload());
+ $("wiz").scrollIntoView({ block: "start" });
+}
+
+// ---------- welcome back / reorder ----------
+if (me && me.phone) {
+ $("wb").hidden = false;
+ $("wbt").textContent = `Welcome back, ${me.name || "there"}!`;
+ const last = (me.qty || []).reduce((a,b) => a+b, 0);
+ $("wbs").textContent = last ? `Your last order: ${last} pieces from ${me.area || "your address"}.` : `Book again in a few taps, your details are saved.`;
+ $("nm").value = me.name || ""; $("ph").value = me.phone; $("ar").value = me.area || ""; $("ad").value = me.address || "";
+ if (me.loc) { B.loc.p = me.loc; $("gl1").classList.add("ok"); $("gl1").querySelector("span").textContent = "Saved location"; $("lm1").innerHTML = `Using your saved location · <a href="${esc(me.loc)}" target="_blank" rel="noopener">check on map</a> · tap the button to update`; }
+ $("reo").hidden = !last;
+ $("reo").addEventListener("click", () => { (me.qty || []).forEach((q,i) => { if (i < B.qty.length) B.qty[i] = q; }); drawQty(); go(2); });
+ $("pbal").addEventListener("click", async () => {
+  $("wbp").textContent = "Checking…";
+  try {
+   const j = await api("customer", { phone: me.phone, id: me.lastId });
+   B.plan = j.plan;
+   $("wbp").innerHTML = (j.plan ? `<b>${esc(j.plan.plan)} plan:</b> ${j.plan.remaining} of ${j.plan.pieces} pieces left, until ${esc(fmt(j.plan.expires))}.` : j.pending.length ? `<b>${esc(j.pending[0].plan)} plan</b> waiting for payment (₹${j.pending[0].price}).` : "No active monthly plan.") +
+    (j.orders.length ? `<br>Recent: ${j.orders.slice(0,3).map(o => `${esc(o.id)} · ${esc(o.status)}`).join(" | ")}` : "");
+   if (j.plan) { document.querySelector('.mode[data-m="plan"]').click(); }
+  } catch (e) { $("wbp").textContent = e.message; }
+ });
+}
+drawQty();
+
+// ---------- monthly plans ----------
+document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click", () => planDialog(b.dataset.plan)));
+function planDialog(name) {
+ const [pcs, price] = PLANS[name];
+ $("pbody").innerHTML = `<h3 style="margin:0;font-size:22px">${name} plan · ₹${price.toLocaleString("en-IN")}</h3><p style="margin:0;color:var(--mut)">${pcs} pieces a month, any number of pickups, valid 30 days from payment.</p>
+  <form id="pf" style="display:grid;gap:12px" novalidate>
+  <label>Your name<input id="pn" autocomplete="name" value="${esc(me?.name)}"></label>
+  <label>WhatsApp number<input id="pp2" type="tel" inputmode="numeric" value="${esc(me?.phone)}"></label>
+  <label>Area<select id="pa"><option value="">Choose your area</option>${AREAS.map(a => `<option ${a===me?.area?"selected":""}>${a}</option>`).join("")}</select></label>
+  <label>Address<textarea id="pad" style="min-height:70px">${esc(me?.address)}</textarea></label>
+  <p class="err" id="pe" aria-live="polite"></p>
+  <div style="display:flex;gap:10px"><button type="button" class="btn ghost" id="pc" style="flex:1;color:var(--ink)">Cancel</button><button class="btn wa" id="pgo" style="flex:2">Confirm plan</button></div></form>`;
+ $("pdlg").showModal();
+ $("pc").addEventListener("click", () => $("pdlg").close());
+ $("pf").addEventListener("submit", async e => {
+  e.preventDefault(); const phone = $("pp2").value.replace(/\D/g,"").slice(-10);
+  if (!$("pn").value.trim() || !/^[6-9]\d{9}$/.test(phone)) { $("pe").textContent = "Enter your name and 10-digit WhatsApp number"; return; }
+  if (!$("pa").value || !$("pad").value.trim()) { $("pe").textContent = "Enter your area and address"; return; }
+  $("pgo").disabled = true; $("pgo").textContent = "Confirming…";
+  try {
+   const j = await api("buyPlan", { data: { plan: name, name: $("pn").value.trim(), phone, area: $("pa").value, address: $("pad").value.trim() } });
+   store.set("cc_customer", { ...(me || {}), name: $("pn").value.trim(), phone, area: $("pa").value, address: $("pad").value.trim(), lastId: j.planId });
+   const msg = `*Clothcare monthly plan*\nPlan ID: *${j.planId}*\nPlan: ${name} (${pcs} pieces, ₹${price})\nName: ${$("pn").value.trim()}\nArea: ${$("pa").value}\nI'm paying by UPI now. Please activate my plan.`;
+   const upi = UPI ? `upi://pay?pa=${encodeURIComponent(UPI)}&pn=Clothcare&am=${price}&cu=INR&tn=${encodeURIComponent(j.planId)}` : "";
+   $("pbody").innerHTML = `<div class="tick" style="width:70px;height:70px"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
+    <h3 style="margin:0;text-align:center;font-size:22px">Plan reserved!</h3><div class="bid" style="justify-self:center">${esc(j.planId)}</div>
+    <p style="margin:0;text-align:center">${name} plan · ${pcs} pieces · <b>₹${price.toLocaleString("en-IN")}</b></p>
+    <ol style="margin:0;padding-left:20px;line-height:1.8;font-size:14.5px"><li>Pay ₹${price.toLocaleString("en-IN")} by UPI${UPI ? ` to <b>${esc(UPI)}</b>` : ""} or cash at your first pickup</li><li>Send us the confirmation on WhatsApp</li><li>We activate your plan and message you. Your 30 days start then.</li></ol>
+    ${upi ? `<a class="btn" href="${upi}">Pay ₹${price.toLocaleString("en-IN")} with UPI app</a>` : ""}
+    <a class="btn wa" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send confirmation on WhatsApp</a>
+    <button type="button" class="btn ghost" id="pok" style="color:var(--ink)">Done</button>`;
+   $("pok").addEventListener("click", () => $("pdlg").close());
+  } catch (e2) { $("pe").textContent = e2.message; $("pgo").disabled = false; $("pgo").textContent = "Confirm plan"; }
+ });
+}
+
+// ---------- tracking ----------
 const STEPS = ["New booking","Pickup scheduled","Picked up","Pressing","Ready for delivery","Out for delivery","Delivered"];
 const LABEL = {"New booking":"Booking received","Pickup scheduled":"Pickup confirmed","Picked up":"Picked up","Pressing":"Being pressed","Ready for delivery":"Packed and sealed","Out for delivery":"Out for delivery","Delivered":"Delivered"};
+if (me?.lastId && /^CC-/.test(me.lastId)) { $("tid").value = me.lastId; $("tph").value = me.phone; }
 $("tf").addEventListener("submit", async e => {
  e.preventDefault(); $("te").textContent = ""; $("tres").innerHTML = "";
  const id = $("tid").value.trim(), ph = $("tph").value.replace(/\D/g,"").slice(-10);
  if (!id || ph.length !== 10) { $("te").textContent = "Enter your booking ID and 10-digit phone number"; return; }
  $("tb").disabled = true; $("tb").textContent = "Checking…";
  try {
-  const r = await fetch(SHEET_URL, { method: "POST", body: JSON.stringify({ action: "track", id, phone: ph }) });
-  const j = await r.json();
-  if (!j.ok) throw new Error(j.error);
-  const o = j.order;
+  const o = (await api("track", { id, phone: ph })).order;
   const st = /Delivered|Paid/.test(o.status) ? "Delivered" : o.status;
   if (o.status === "Cancelled" || o.status === "Complaint") {
    $("tres").innerHTML = `<p class="lead"><b>${o.status === "Cancelled" ? "This booking was cancelled." : "We're looking into your complaint. Our owner will call you."}</b></p>`;
   } else {
    const at = STEPS.indexOf(st);
-   $("tres").innerHTML = `<div class="tl">${STEPS.map((s,i) => `<div class="${i < at || (i === at && st === "Delivered") ? "done" : i === at ? "now" : ""}"><i>${i < at || (i === at && st === "Delivered") ? "✓" : i + 1}</i><div><b>${LABEL[s]}</b>${i === at ? `<span>${o.updatedAt ? "Updated " + String(o.updatedAt).replace(/[<>&]/g,"") : ""}${o.pieces ? " · " + Number(o.pieces) + " pieces" : ""}${o.amount ? " · ₹" + Number(o.amount) : ""}</span>` : ""}</div></div>`).join("")}</div>`;
+   $("tres").innerHTML = `<div class="tl">${STEPS.map((s,i) => `<div class="${i < at || (i === at && st === "Delivered") ? "done" : i === at ? "now" : ""}"><i>${i < at || (i === at && st === "Delivered") ? "✓" : i + 1}</i><div><b>${LABEL[s]}</b>${i === at ? `<span>${o.updatedAt ? "Updated " + esc(o.updatedAt) : ""}${o.pieces ? " · " + Number(o.pieces) + " pieces" : ""}${o.amount ? " · ₹" + Number(o.amount) : ""}</span>` : ""}</div></div>`).join("")}</div>`;
   }
- } catch (err) { $("te").textContent = err.message || "Couldn't check right now. Message us on WhatsApp."; }
+ } catch (err2) { $("te").textContent = err2.message || "Couldn't check right now. Message us on WhatsApp."; }
  $("tb").disabled = false; $("tb").textContent = "Track";
 });
 }
