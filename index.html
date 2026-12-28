@@ -604,11 +604,11 @@ const planHTML = j => {
  if (j.plan) {
   const p = j.plan, pct = Math.round(p.remaining / p.pieces * 100);
   return `<div class="pcard"><div class="pt"><div><h3>${esc(p.plan)} plan</h3><div class="pid">${esc(p.planId)}</div></div><span class="badge">Active · till ${esc(fmt(p.expires))}</span></div>
-   <div class="big">${p.remaining} <small>of ${p.pieces} pieces left</small></div>
+   <div class="big">${p.remaining} <small>of ${p.pieces} pieces available</small></div>
    <div class="pbar" role="img" aria-label="${pct}% of plan left"><div style="width:${pct}%"></div></div>
-   <div class="pstats"><div><b>${p.pieces}</b>In plan</div><div><b>${p.used}</b>Used</div><div><b>${p.remaining}</b>Balance</div></div>
+   <div class="pstats" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><b>${p.pieces}</b>In plan</div><div><b>${p.used}</b>Used</div><div><b>${p.reserved || 0}</b>Booked</div><div><b>${p.remaining}</b>Available</div></div>
    <a class="btn" href="#book" id="useplan">Book a pickup with my plan</a></div>
-   <div class="phist"><h4>Plan usage</h4>${p.history && p.history.length ? p.history.map(h => `<div class="ln"><div>${esc(h.id)}<span>${esc(fmt(h.date))} · ${esc(h.status)}${h.total > h.pieces ? ` · ${h.total - h.pieces} extra pcs charged` : ""}</span></div><b>−${h.pieces} pcs</b></div>`).join("") : `<p style="margin:0;color:var(--mut);font-size:14px">No pickups on this plan yet.</p>`}</div>`;
+   <div class="phist"><h4>Plan usage</h4>${p.history && p.history.length ? p.history.map(h => `<div class="ln"><div>${esc(h.id)}<span>${esc(fmt(h.date))} · ${h.reserved ? "Booked, held until pickup" : esc(h.status)}${h.extra ? ` · ₹${h.extra} extra` : ""}</span></div><b style="color:${h.reserved ? "#b7791f" : "inherit"}">${h.reserved ? "held " : ""}−${h.pieces} pcs</b></div>`).join("") : `<p style="margin:0;color:var(--mut);font-size:14px">No pickups on this plan yet.</p>`}</div>`;
  }
  if (j.pending && j.pending.length) { const q = j.pending[0]; return `<div class="phist"><h4>${esc(q.plan)} plan · waiting for payment</h4><p style="margin:0 0 6px;font-size:14px">Plan ID ${esc(q.planId)} · ${q.pieces || ""} pieces · ₹${q.price}. Your plan starts once we receive payment.</p>${payCard(q.price, q.planId, "Pay for your plan")}</div>`; }
  return `<div class="phist"><h4>No active plan</h4><p style="margin:0 0 10px;font-size:14px;color:var(--mut)">${j.expired ? "Your last plan has ended. " : ""}Save up to 25% with a monthly plan.</p><a class="btn wa" href="#prices">See monthly plans</a></div>`;
