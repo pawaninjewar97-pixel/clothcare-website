@@ -176,6 +176,20 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue2);outline:0}
 .perks span::before{content:"✓ ";color:var(--green);font-weight:700}
 .alt{font-size:13.5px;color:var(--mut);margin:0;text-align:center}
 .alt button{font:600 13.5px Poppins,sans-serif;background:none;border:0;color:var(--blue2);text-decoration:underline;cursor:pointer;padding:6px 2px;min-height:32px}
+.loc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.locbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 14px;border-radius:12px;border:2px dashed var(--blue2);background:var(--card);color:var(--blue2);font:600 14.5px Poppins,sans-serif;cursor:pointer}
+.locbtn.ok{border-style:solid;border-color:var(--green);color:var(--green)}
+.locmsg{font-size:13px;color:var(--mut)}.locmsg a{color:var(--blue2);font-weight:600}
+.chk{display:flex!important;align-items:center;gap:10px;font-size:14.5px!important}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--blue)}
+.picker{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.ph b{display:block;font-size:15px}.ph span{font-size:12.5px;color:var(--mut)}
+.plist2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;margin-top:6px}
+.pi{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pi small{color:var(--mut);font-size:12.5px;display:block}
+.qs{display:flex;align-items:center;gap:4px;flex:none}.qs button{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:700 18px Poppins,sans-serif;cursor:pointer;line-height:1}
+.qs output{width:22px;text-align:center;font-weight:700}.pi.on{color:var(--blue2)}.pi.on output{color:var(--blue2)}
+.ptot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px}.ptot b{font-size:20px}
+@media(max-width:560px){.plist2{grid-template-columns:1fr}}
 @media(max-width:860px){.bgrid{grid-template-columns:1fr;gap:20px}}
 @media(max-width:380px){form{grid-template-columns:1fr}}
 </style>
@@ -190,8 +204,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue2);outline:0}
 <label>WhatsApp number<input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile" aria-describedby="e-ph"><span class="err" id="e-ph" aria-live="polite"></span></label>
 <label>Area<select id="ar" aria-describedby="e-ar"><option value="">Choose your area</option></select><span class="err" id="e-ar" aria-live="polite"></span></label>
 <label class="full">Pickup address<textarea id="ad" autocomplete="street-address" placeholder="Flat, building, street, landmark" aria-describedby="e-ad"></textarea><span class="err" id="e-ad" aria-live="polite"></span></label>
+<div class="full loc"><button type="button" class="locbtn" id="gl1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Share my current location for pickup</button><span class="locmsg" id="lm1" aria-live="polite">Helps our partner find you exactly.</span></div>
+<label class="full chk"><input type="checkbox" id="dd"> Deliver to a different address</label>
+<div class="full" id="dropbox" hidden><label>Delivery address<textarea id="da" placeholder="Flat, building, street, landmark" aria-describedby="e-da"></textarea><span class="err" id="e-da" aria-live="polite"></span></label>
+<div class="loc" style="margin-top:8px"><button type="button" class="locbtn" id="gl2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Use my current location for delivery</button><span class="locmsg" id="lm2" aria-live="polite">Only if you are at the delivery address now.</span></div></div>
 <label>Service<select id="sv"><option value="Regular ironing">Ironing</option><option value="Monthly plan: Basic ₹649">Plan: Basic</option><option value="Monthly plan: Family ₹1,249">Plan: Family</option><option value="Monthly plan: Premium ₹1,999">Plan: Premium</option><option value="Saree pre-pleating / silk">Saree / silk</option><option value="Express 3-hour">Express 3-hour</option><option value="Wedding wardrobe">Wedding</option></select></label>
-<label>Pieces<select id="pc"><option>Up to 10</option><option>10–20</option><option>20–40</option><option>40+</option></select></label>
+<div class="full picker"><div class="ph"><b>What are you sending?</b><span>Tap + for each item. We recount at pickup.</span></div><div class="plist2" id="pk"></div>
+<div class="ptot"><span id="pkn">No items yet</span><b id="pka">₹0</b></div></div>
 <label>Pickup date<input id="dt" type="date" aria-describedby="e-dt"><span class="err" id="e-dt" aria-live="polite"></span></label>
 <label>Time slot<select id="sl"><option value="Morning 7–10 am">7–10 am</option><option value="Evening 6–9 pm">6–9 pm</option></select></label>
 <label class="full">Anything else? (optional)<input id="nt" placeholder="e.g. starch on kurtas"></label>
@@ -279,28 +298,59 @@ const iso = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-$
 $("dt").min = iso(new Date()); if(!$("dt").value) $("dt").value = iso(d);
 const fmt = s => { if(!s) return ""; const [y,m,dd] = s.split("-").map(Number); return new Date(y,m-1,dd).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}); };
 let orderId = "";
+const qty = PRICES.map(() => 0);
+const loc = { p: "", d: "" };
+$("pk").innerHTML = PRICES.map(([n,pr],i) => `<div class="pi" id="pi${i}"><span>${n}<small>₹${pr}</small></span><span class="qs"><button type="button" data-m="${i}" aria-label="One less ${n}">−</button><output id="qo${i}">0</output><button type="button" data-p="${i}" aria-label="One more ${n}">+</button></span></div>`).join("");
+const pieces = () => qty.reduce((a,b) => a+b, 0);
+const total = () => qty.reduce((s,q,i) => s + q*PRICES[i][1], 0);
+const itemList = () => PRICES.map(([n],i) => qty[i] ? `${n} x${qty[i]}` : "").filter(Boolean).join(", ");
+const drawQty = () => { qty.forEach((q,i) => { $("qo"+i).textContent = q; $("pi"+i).classList.toggle("on", q > 0); }); const n = pieces(); $("pkn").textContent = n ? `${n} piece${n>1?"s":""}` : "No items yet"; $("pka").textContent = `₹${total()}`; update(); };
+$("pk").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; const i = +(b.dataset.p ?? b.dataset.m); qty[i] = Math.max(0, qty[i] + (b.dataset.p !== undefined ? 1 : -1)); drawQty(); });
+const mapUrl = (la,ln) => `https://maps.google.com/?q=${la.toFixed(6)},${ln.toFixed(6)}`;
+const getLoc = (k, btn, msg) => {
+ if (!navigator.geolocation) { $(msg).textContent = "Your browser can't share location. Please write a landmark in the address."; return; }
+ $(btn).disabled = true; $(msg).textContent = "Finding your location… allow access if asked.";
+ navigator.geolocation.getCurrentPosition(p => {
+  loc[k] = mapUrl(p.coords.latitude, p.coords.longitude);
+  $(btn).disabled = false; $(btn).classList.add("ok"); $(btn).lastChild.textContent = k === "p" ? "Pickup location added" : "Delivery location added";
+  $(msg).innerHTML = `Accurate to about ${Math.round(p.coords.accuracy)} m · <a href="${loc[k]}" target="_blank" rel="noopener">check on map</a>`; update();
+ }, err => { $(btn).disabled = false; $(msg).textContent = err.code === 1 ? "Location access was blocked. Allow it in your browser settings, or write a landmark in the address." : "Couldn't get your location. Try again outdoors, or write a landmark."; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+};
+$("gl1").addEventListener("click", () => getLoc("p","gl1","lm1"));
+$("gl2").addEventListener("click", () => getLoc("d","gl2","lm2"));
+$("dd").addEventListener("change", () => { $("dropbox").hidden = !$("dd").checked; update(); });
 const newId = () => { const n = new Date(); return "CC-" + String(n.getFullYear()).slice(2) + String(n.getMonth()+1).padStart(2,"0") + String(n.getDate()).padStart(2,"0") + "-" + Math.random().toString(36).slice(2,6).toUpperCase(); };
+const dropText = () => $("dd").checked ? `${$("da").value.trim()}${loc.d ? " " + loc.d : ""}` : "";
 const text = () => [
- "Hi Clothcare! I'd like to book a pickup.",
- orderId ? `Booking ID: ${orderId}` : "",
+ "*Clothcare booking*",
+ orderId ? `Booking ID: *${orderId}*` : "",
  `Name: ${$("nm").value.trim()}`,
  `Phone: ${$("ph").value.trim()}`,
  `Service: ${$("sv").value}`,
- `Pieces: ${$("pc").value}`,
- `Pickup: ${fmt($("dt").value)}, ${$("sl").value}`,
+ "",
+ "*Items*",
+ pieces() ? PRICES.map(([n,pr],i) => qty[i] ? `• ${n} x${qty[i]} = ₹${qty[i]*pr}` : "").filter(Boolean).join("\n") : "• To be counted at pickup",
+ pieces() ? `*Total: ${pieces()} pieces, ₹${total()}*` : "",
+ pieces() ? "(Final amount confirmed after counting at pickup)" : "",
+ "",
+ `*Pickup:* ${fmt($("dt").value)}, ${$("sl").value}`,
  `Area: ${$("ar").value}`,
  `Address: ${$("ad").value.trim()}`,
+ loc.p ? `Location: ${loc.p}` : "",
+ `*Delivery:* ${$("dd").checked ? $("da").value.trim() : "Same as pickup address"}`,
+ $("dd").checked && loc.d ? `Delivery location: ${loc.d}` : "",
  $("nt").value.trim() ? `Note: ${$("nt").value.trim()}` : ""
-].filter(Boolean).join("\n");
+].filter((x,i,a) => x !== "" || (a[i-1] !== "" && i > 0)).join("\n").replace(/\n+$/,"");
 const update = () => { $("go").href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text())}`; };
-const rules = [["nm","Enter your name"],["ph","Enter a 10-digit mobile number"],["ar","Choose your area"],["ad","Enter your pickup address"],["dt","Choose a pickup date"]];
-const check = () => { let ok = true; rules.forEach(([id,msg]) => { const val = $(id).value.trim(); const bad = id === "ph" ? !/^[6-9]\d{9}$/.test(val.replace(/\D/g,"").slice(-10)) : !val; $("e-"+id).textContent = bad ? msg : ""; if(bad && ok){ ok = false; $(id).focus(); } }); return ok; };
+const rules = [["nm","Enter your name"],["ph","Enter a 10-digit mobile number"],["ar","Choose your area"],["ad","Enter your pickup address"],["da","Enter the delivery address"],["dt","Choose a pickup date"]];
+const check = () => { let ok = true; rules.forEach(([id,msg]) => { if (id === "da" && !$("dd").checked) { $("e-da").textContent = ""; return; } const val = $(id).value.trim(); const bad = id === "ph" ? !/^[6-9]\d{9}$/.test(val.replace(/\D/g,"").slice(-10)) : !val; $("e-"+id).textContent = bad ? msg : ""; if(bad && ok){ ok = false; $(id).focus(); } }); return ok; };
 $("f").addEventListener("input", e => { update(); const er = $("e-"+e.target.id); if(er) er.textContent = ""; });
 $("f").addEventListener("change", update);
 $("f").addEventListener("submit", e => e.preventDefault());
 const save = () => {
  if (!SHEET_URL) return;
- const body = new URLSearchParams({ id: orderId, name: $("nm").value.trim(), phone: $("ph").value.replace(/\D/g,"").slice(-10), area: $("ar").value, address: $("ad").value.trim(), service: $("sv").value, pieces: $("pc").value, date: $("dt").value, slot: $("sl").value, note: $("nt").value.trim() });
+ const body = new URLSearchParams({ id: orderId, name: $("nm").value.trim(), phone: $("ph").value.replace(/\D/g,"").slice(-10), area: $("ar").value, address: $("ad").value.trim() + (loc.p ? "\nLocation: " + loc.p : ""), service: $("sv").value, pieces: pieces() ? `${pieces()} pcs, est. Rs ${total()}` : "Count at pickup", date: $("dt").value, slot: $("sl").value,
+ note: [pieces() ? `Items: ${itemList()}` : "", pieces() ? `Est: Rs ${total()}` : "", $("dd").checked ? `Drop: ${dropText()}` : "", $("nt").value.trim() ? `Customer note: ${$("nt").value.trim()}` : ""].filter(Boolean).join(" | ") });
  let fr = document.getElementById("sink");
  if (!fr) { fr = document.createElement("iframe"); fr.name = fr.id = "sink"; fr.hidden = true; document.body.appendChild(fr); }
  const f = document.createElement("form");

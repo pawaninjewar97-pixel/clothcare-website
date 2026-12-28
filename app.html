@@ -157,19 +157,28 @@ function card(o) {
   if (o.status === ST.OUT && r !== "Presser") main = `<button class="btn g main" data-a="delivered" data-id="${esc(o.id)}">Delivered</button>`;
   if (o.status === ST.UNPAID && r !== "Presser") main = `<button class="btn g main" data-a="collect" data-id="${esc(o.id)}">Payment received</button>`;
   const showContact = r !== "Presser";
-  const maps = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${o.address}, ${o.area}, Nagpur`);
+  const pin = (String(o.address).match(/https:\/\/maps\.google\.com\/\?q=[-\d.,]+/) || [])[0];
+  const addr = String(o.address).replace(/\s*Location:\s*https:\/\/\S+/, "").trim();
+  const maps = pin || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${addr}, ${o.area}, Nagpur`);
+  const dropM = String(o.note).match(/Drop:\s*([^|]*)/);
+  const dropPin = dropM ? (dropM[1].match(/https:\/\/maps\.google\.com\/\?q=[-\d.,]+/) || [])[0] : "";
+  const dropAddr = dropM ? dropM[1].replace(/https:\/\/\S+/, "").trim() : "";
+  const dropMaps = dropM ? (dropPin || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${dropAddr}, Nagpur`)) : "";
+  const deliveryStage = [ST.READY, ST.OUT, ST.UNPAID].includes(o.status);
   return `<div class="card">
     <div class="top"><div><h3>${esc(o.name)} <span class="mut">· ${esc(o.id)}</span></h3>
       <div class="mut">${esc(fmtDate(o.date))} · ${esc(o.slot)}${o.area?` · ${esc(o.area)}`:""}</div></div>
       <span class="chip ${k}">${esc(o.status)}</span></div>
-    ${showContact && o.address ? `<div style="margin-top:6px">${esc(o.address)}</div>` : ""}
+    ${showContact && addr ? `<div style="margin-top:6px">${esc(addr)}${pin ? ` <span class="chip PAID">📍 pin shared</span>` : ""}</div>` : ""}
+    ${showContact && dropM ? `<div class="mut">Deliver to: ${esc(dropAddr || "see map")}${dropPin ? " · pin shared" : ""}</div>` : ""}
     <div class="mut" style="margin-top:4px">${esc(o.service)}${o.pieces?` · <b>${esc(o.pieces)} pcs</b>`:o.piecesApprox?` · approx ${esc(o.piecesApprox)}`:""}${o.amount!==""&&o.amount!=null?` · ₹${esc(o.amount)}`:""}${o.seal?` · Seal ${esc(o.seal)}`:""}</div>
     ${o.items ? `<div class="mut">${esc(o.items)}</div>` : ""}
     ${o.note ? `<div class="mut">Note: ${esc(o.note)}</div>` : ""}
     ${r === "Admin" && (o.pickupBy||o.presser||o.deliveryBy) ? `<div class="mut">Pickup: ${esc(o.pickupBy||"-")} · Presser: ${esc(o.presser||"-")} · Delivery: ${esc(o.deliveryBy||"-")}</div>` : ""}
     <div class="acts">${main}
       ${showContact && o.phone ? `<a class="btn l s" href="tel:+91${esc(o.phone)}">Call</a><a class="btn l s" href="https://wa.me/91${esc(o.phone)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
-      ${showContact && o.address ? `<a class="btn l s" href="${esc(maps)}" target="_blank" rel="noopener">Map</a>` : ""}
+      ${showContact && o.address && !(deliveryStage && dropM) ? `<a class="btn l s" href="${esc(maps)}" target="_blank" rel="noopener">${pin ? "Map (exact pin)" : "Map"}</a>` : ""}
+      ${showContact && dropM && (deliveryStage || r === "Admin") ? `<a class="btn l s" href="${esc(dropMaps)}" target="_blank" rel="noopener">Delivery map</a>` : ""}
       ${r === "Admin" ? `<button class="btn l s" data-a="edit" data-id="${esc(o.id)}">Edit</button>` : ""}
     </div></div>`;
 }
@@ -203,11 +212,14 @@ function action(a, o) {
     () => send(o, "confirm", { pickupBy: $("pb").value, deliveryBy: $("db").value || $("pb").value }));
   if (a === "pickedUp") {
     const qty = PRICES.map(() => 0);
+    const pre = (String(o.note).match(/Items:\s*([^|]*)/) || [])[1] || "";
+    pre.split(",").forEach(part => { const m = part.trim().match(/^(.*) x(\d+)$/); if (m) { const i = PRICES.findIndex(([n]) => n === m[1].trim()); if (i >= 0) qty[i] = +m[2]; } });
     dialog(`<h2>Count items · ${esc(o.name)}</h2><div class="items">${PRICES.map(([n,p],i) => `<div class="item"><span>${esc(n)} <span class="mut">₹${p}</span></span><span class="step"><button type="button" data-m="${i}" aria-label="Less ${esc(n)}">−</button><output id="q${i}">0</output><button type="button" data-p="${i}" aria-label="More ${esc(n)}">+</button></span></div>`).join("")}</div>
       <div class="tot"><span id="tp">0 pieces</span><span id="ta">₹0</span></div><label>Amount to charge (₹)<input id="amt" type="number" inputmode="numeric" min="0"></label>`,
       () => { const pcs = qty.reduce((a,b) => a+b, 0); if (!pcs) throw new Error("Add at least one item"); return send(o, "pickedUp", { pieces: pcs, amount: $("amt").value, items: PRICES.map(([n],i) => qty[i] ? `${n} x${qty[i]}` : "").filter(Boolean).join(", ") }); });
     const upd = () => { const pcs = qty.reduce((a,b) => a+b, 0), amt = qty.reduce((s,q,i) => s + q*PRICES[i][1], 0); qty.forEach((q,i) => $("q"+i).textContent = q); $("tp").textContent = `${pcs} pieces`; $("ta").textContent = `₹${amt}`; $("amt").value = amt; };
     $("dlgBody").querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => { qty[b.dataset.p]++; upd(); }));
+    if (pre) { upd(); $("dlgBody").querySelector(".items").insertAdjacentHTML("beforebegin", `<p class="mut" style="margin:0">Filled from the customer's booking. Check and correct the count.</p>`); }
     $("dlgBody").querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { qty[b.dataset.m] = Math.max(0, qty[b.dataset.m]-1); upd(); }));
     return;
   }
