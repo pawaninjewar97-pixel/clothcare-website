@@ -237,6 +237,10 @@ nav .btn{min-height:42px;padding:8px 16px;font-size:15px;color:#fff}
 .wb b{font-size:16px}.wb p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}.wb .row{display:flex;gap:8px;flex-wrap:wrap}
 .wb .btn{min-height:44px;padding:8px 14px;font-size:14.5px}
 .pinfo{font-size:13.5px;margin-top:8px}
+.pay{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:2px solid var(--green);border-radius:18px;padding:14px;margin:14px 0;text-align:left;max-width:620px}
+.pay .qr{background:#fff;border-radius:12px;padding:6px;width:180px}.pay .qr svg{width:100%;height:auto;display:block}
+.pay b{font-size:17px}.pay p{margin:4px 0;font-size:13.5px;color:var(--mut)}.pay .upi{color:var(--ink)}.pay .sm{font-size:12.5px}.pay .btn{margin-top:6px;min-height:46px}
+@media(max-width:520px){.pay{grid-template-columns:1fr;justify-items:center;text-align:center}}
 @media(max-width:640px){.g2,.slots{grid-template-columns:1fr}.next{grid-template-columns:repeat(2,minmax(0,1fr))}.prog button{font-size:0;padding:12px 4px}.prog button b{margin:0;font-size:12px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.foot .btn{padding:12px 16px}}
 </style>
 <section id="book"><div class="wrap"><div class="bk">
@@ -346,9 +350,12 @@ footer .logo{color:#fff}footer p{margin:0;font-size:14px}
 
 <div class="bar"><a class="btn ghost" href="#prices">Prices</a><a class="btn wa" href="#book">Book pickup on WhatsApp</a></div>
 
+<script src="qrcode.js"></script>
 <script>
 {
 const WA_NUMBER = "919226832367";
+// Your UPI ID for QR payments (also set UPI_ID in the Google script). Leave empty to hide QR codes.
+const UPI_ID = "";
 const API = "https://script.google.com/macros/s/AKfycbz2Aq3wUEVoatHPMGL1TROcI6U9WRff26xFwNLDFUy47MLbQkZ69LglGisyTgsy2bYlRA/exec";
 const PRICES = [["Shirt",22,"top"],["Trouser / jeans",22,"pant"],["T-shirt",18,"top"],["Kurta",25,"top"],["Kids wear",15,"kid"],["Dupatta",15,"saree"],["Salwar suit",50,"top"],["Cotton saree",65,"saree"],["Silk saree",120,"saree"],["Bedsheet, single",35,"sheet"],["Bedsheet, double",50,"sheet"],["Blazer / coat",100,"coat"],["Lehenga",250,"saree"],["Gift box",20,"box"]];
 const ICONS = {
@@ -365,7 +372,10 @@ const PLANS = { Basic: [30,649], Family: [60,1249], Premium: [100,1999] };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-let UPI = "";
+let UPI = UPI_ID;
+const upiLink = (amt, note) => `upi://pay?pa=${encodeURIComponent(UPI)}&pn=Clothcare&am=${amt}&cu=INR&tn=${encodeURIComponent(note)}`;
+const qrSvg = text => { try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch { return ""; } };
+const payCard = (amt, note, title) => UPI && amt > 0 ? `<div class="pay"><div class="qr" role="img" aria-label="UPI QR code to pay ₹${amt}">${qrSvg(upiLink(amt, note))}</div><div><b>${title || "Pay by UPI"}: ₹${Number(amt).toLocaleString("en-IN")}</b><p>Scan with any UPI app (GPay, PhonePe, Paytm) or tap the button on your phone.</p><p class="upi">UPI ID: <b>${esc(UPI)}</b> · Ref: ${esc(note)}</p><a class="btn wa" href="${upiLink(amt, note)}">Pay ₹${Number(amt).toLocaleString("en-IN")} in UPI app</a><p class="sm">After paying, send the payment screenshot on WhatsApp. We confirm it in your order.</p></div></div>` : "";
 const api = async (action, extra) => { const r = await fetch(API, { method: "POST", body: JSON.stringify({ action, ...extra }) }); const j = await r.json(); if (!j.ok) throw new Error(j.error || "Something went wrong"); return j; };
 api("config").then(j => { if (j.upi && !/yourname/.test(j.upi)) UPI = j.upi; }).catch(() => {});
 
@@ -563,8 +573,8 @@ function planDialog(name) {
    $("pbody").innerHTML = `<div class="tick" style="width:70px;height:70px"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
     <h3 style="margin:0;text-align:center;font-size:22px">Plan reserved!</h3><div class="bid" style="justify-self:center">${esc(j.planId)}</div>
     <p style="margin:0;text-align:center">${name} plan · ${pcs} pieces · <b>₹${price.toLocaleString("en-IN")}</b></p>
-    <ol style="margin:0;padding-left:20px;line-height:1.8;font-size:14.5px"><li>Pay ₹${price.toLocaleString("en-IN")} by UPI${UPI ? ` to <b>${esc(UPI)}</b>` : ""} or cash at your first pickup</li><li>Send us the confirmation on WhatsApp</li><li>We activate your plan and message you. Your 30 days start then.</li></ol>
-    ${upi ? `<a class="btn" href="${upi}">Pay ₹${price.toLocaleString("en-IN")} with UPI app</a>` : ""}
+    <ol style="margin:0;padding-left:20px;line-height:1.8;font-size:14.5px"><li>Pay ₹${price.toLocaleString("en-IN")} by UPI${UPI ? " using the QR below" : ""}, or cash at your first pickup</li><li>Send us the confirmation on WhatsApp</li><li>We activate your plan and message you. Your 30 days start then.</li></ol>
+    ${payCard(price, j.planId, "Pay for your plan")}
     <a class="btn wa" href="https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Send confirmation on WhatsApp</a>
     <button type="button" class="btn ghost" id="pok" style="color:var(--ink)">Done</button>`;
    $("pok").addEventListener("click", () => $("pdlg").close());
@@ -588,7 +598,8 @@ $("tf").addEventListener("submit", async e => {
    $("tres").innerHTML = `<p class="lead"><b>${o.status === "Cancelled" ? "This booking was cancelled." : "We're looking into your complaint. Our owner will call you."}</b></p>`;
   } else {
    const at = STEPS.indexOf(st);
-   $("tres").innerHTML = `<div class="tl">${STEPS.map((s,i) => `<div class="${i < at || (i === at && st === "Delivered") ? "done" : i === at ? "now" : ""}"><i>${i < at || (i === at && st === "Delivered") ? "✓" : i + 1}</i><div><b>${LABEL[s]}</b>${i === at ? `<span>${o.updatedAt ? "Updated " + esc(o.updatedAt) : ""}${o.pieces ? " · " + Number(o.pieces) + " pieces" : ""}${o.amount ? " · ₹" + Number(o.amount) : ""}</span>` : ""}</div></div>`).join("")}</div>`;
+   const due = Number(o.amount) > 0 && !/Paid|Cancelled|Complaint/.test(o.status) && ["Picked up","Pressing","Ready for delivery","Out for delivery","Delivered, unpaid"].includes(o.status);
+   $("tres").innerHTML = (due ? payCard(Number(o.amount), o.id, "Amount due") : "") + `<div class="tl">${STEPS.map((s,i) => `<div class="${i < at || (i === at && st === "Delivered") ? "done" : i === at ? "now" : ""}"><i>${i < at || (i === at && st === "Delivered") ? "✓" : i + 1}</i><div><b>${LABEL[s]}</b>${i === at ? `<span>${o.updatedAt ? "Updated " + esc(o.updatedAt) : ""}${o.pieces ? " · " + Number(o.pieces) + " pieces" : ""}${o.amount ? " · ₹" + Number(o.amount) : ""}</span>` : ""}</div></div>`).join("")}</div>`;
   }
  } catch (err2) { $("te").textContent = err2.message || "Couldn't check right now. Message us on WhatsApp."; }
  $("tb").disabled = false; $("tb").textContent = "Track";

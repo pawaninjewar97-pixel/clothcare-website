@@ -69,8 +69,10 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{font-s
 <main id="app"><p class="empty">Loading…</p></main>
 <dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
 
+<script src="qrcode.js"></script>
 <script>
 {
+const UPI_ID = ""; // your UPI ID for payment QR codes
 const API = "https://script.google.com/macros/s/AKfycbz2Aq3wUEVoatHPMGL1TROcI6U9WRff26xFwNLDFUy47MLbQkZ69LglGisyTgsy2bYlRA/exec";
 const PRICES = [["Shirt",22],["Trouser / jeans",22],["T-shirt",18],["Kurta",25],["Kids wear",15],["Dupatta",15],["Salwar suit",50],["Cotton saree",65],["Silk saree",120],["Bedsheet, single",35],["Bedsheet, double",50],["Blazer / coat",100],["Lehenga",250],["Gift box",20]];
 const ST = {NEW:"New booking",SCHEDULED:"Pickup scheduled",PICKED:"Picked up",PRESSING:"Pressing",READY:"Ready for delivery",OUT:"Out for delivery",UNPAID:"Delivered, unpaid",PAID:"Paid / closed",CANCELLED:"Cancelled",COMPLAINT:"Complaint"};
@@ -78,7 +80,10 @@ const KEY = Object.fromEntries(Object.entries(ST).map(([k,v]) => [v,k]));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
-let S = { user: store.get("cc_user"), orders: [], staff: [], tab: null, q: "", f: "" };
+let S = { user: store.get("cc_user"), orders: [], staff: [], tab: null, q: "", f: "", upi: UPI_ID };
+fetch(API, { method: "POST", body: JSON.stringify({ action: "config" }) }).then(r => r.json()).then(j => { if (j.ok && j.upi && !/yourname/.test(j.upi) && !UPI_ID) S.upi = j.upi; }).catch(() => {});
+const upiLink = (amt, note) => `upi://pay?pa=${encodeURIComponent(S.upi)}&pn=Clothcare&am=${amt}&cu=INR&tn=${encodeURIComponent(note)}`;
+const qrBlock = (amt, note) => { if (!S.upi || !(amt > 0)) return ""; try { const q = qrcode(0, "M"); q.addData(upiLink(amt, note)); q.make(); return `<div style="text-align:center;background:#fff;border:2px solid var(--green);border-radius:16px;padding:12px"><div style="width:220px;margin:0 auto" role="img" aria-label="UPI QR code">${q.createSvgTag({ cellSize: 5, margin: 2, scalable: true })}</div><b style="font-size:18px">Scan to pay ₹${amt}</b><div class="mut">${esc(S.upi)} · Ref ${esc(note)}</div><div class="mut">Check the payment arrived in your UPI app before choosing UPI.</div></div>`; } catch { return ""; } };
 
 async function call(action, extra = {}) {
   const res = await fetch(API, { method: "POST", body: JSON.stringify({ action, token: S.user?.token, ...extra }) });
@@ -181,6 +186,7 @@ function card(o) {
       ${showContact && o.phone ? `<a class="btn l s" href="tel:+91${esc(o.phone)}">Call</a><a class="btn l s" href="https://wa.me/91${esc(o.phone)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
       ${showContact && o.address && !(deliveryStage && dropM) ? `<a class="btn l s" href="${esc(maps)}" target="_blank" rel="noopener">${pin ? "Map (exact pin)" : "Map"}</a>` : ""}
       ${showContact && dropM && (deliveryStage || r === "Admin") ? `<a class="btn l s" href="${esc(dropMaps)}" target="_blank" rel="noopener">Delivery map</a>` : ""}
+      ${S.upi && Number(o.amount) > 0 && [ST.PICKED, ST.PRESSING, ST.READY, ST.OUT, ST.UNPAID].includes(o.status) && r !== "Presser" ? `<button class="btn l s" data-a="qr" data-id="${esc(o.id)}">Payment QR</button>` : ""}
       ${r === "Admin" ? `<button class="btn l s" data-a="edit" data-id="${esc(o.id)}">Edit</button>` : ""}
     </div></div>`;
 }
@@ -225,6 +231,7 @@ function action(a, o) {
     $("dlgBody").querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { qty[b.dataset.m] = Math.max(0, qty[b.dataset.m]-1); upd(); }));
     return;
   }
+  if (a === "qr") { $("dlgBody").innerHTML = `<h2>${esc(o.name)} · ${esc(o.id)}</h2>${qrBlock(Number(o.amount), o.id)}<button class="btn l" id="ok">Close</button>`; $("dlg").showModal(); $("ok").addEventListener("click", () => $("dlg").close()); return; }
   if (a === "startPressing") return send(o, "startPressing").catch(err => toast(err.message));
   if (a === "outForDelivery") return send(o, "outForDelivery").catch(err => toast(err.message));
   if (a === "ready") return dialog(`<h2>Packed &amp; sealed · ${esc(o.id)}</h2><p class="mut" style="margin:0">${esc(o.pieces)} pieces. Check the count, pack and put the seal tag on.</p><label>Seal tag number<input id="seal" inputmode="numeric" required></label>`,
@@ -232,7 +239,7 @@ function action(a, o) {
   if (a === "delivered" || a === "collect") {
     let pay = "";
     dialog(`<h2>${a === "delivered" ? "Delivered" : "Payment received"} · ${esc(o.name)}</h2><p class="mut" style="margin:0">Amount: <b>₹${esc(o.amount)}</b>${o.seal?` · Seal ${esc(o.seal)}`:""}</p>
-      <div class="choice">${["UPI","Cash","Monthly plan"].concat(a === "delivered" ? ["Unpaid"] : []).map(p => `<button type="button" class="btn l" data-pay="${p}">${p === "Unpaid" ? "Not paid yet" : p}</button>`).join("")}</div>`,
+      ${qrBlock(Number(o.amount), o.id)}<div class="choice">${["UPI","Cash","Monthly plan"].concat(a === "delivered" ? ["Unpaid"] : []).map(p => `<button type="button" class="btn l" data-pay="${p}">${p === "Unpaid" ? "Not paid yet" : p}</button>`).join("")}</div>`,
       () => { if (!pay) throw new Error("Choose how the customer paid"); return send(o, a, { paidBy: pay }); });
     $("dlgBody").querySelectorAll("[data-pay]").forEach(b => b.addEventListener("click", () => { pay = b.dataset.pay; $("dlgBody").querySelectorAll("[data-pay]").forEach(x => { x.className = "btn " + (x === b ? "" : "l"); }); }));
     return;
