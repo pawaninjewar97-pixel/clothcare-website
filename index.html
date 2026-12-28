@@ -35,7 +35,7 @@ nav .btn{min-height:42px;padding:8px 16px;font-size:15px;color:#fff}
 </style>
 <header><div class="wrap">
 <a class="logo" href="#top"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a2 2 0 0 1 2 2c0 1-1 1.6-2 2.2V10"/><path d="M12 10 3 16.5h18Z"/></svg></i>Clothcare</a>
-<nav><a href="#how">How it works</a><a href="#prices">Prices</a><a href="#extras">Extras</a><a href="#track">Track order</a><a href="#faq">FAQ</a><a class="btn wa" href="#book">Book pickup</a></nav>
+<nav><a href="#how">How it works</a><a href="#prices">Prices</a><a href="#extras">Extras</a><a href="#myplan">My plan</a><a href="#track">Track order</a><a href="#faq">FAQ</a><a class="btn wa" href="#book">Book pickup</a></nav>
 <a class="call" id="callTop" href="#book" aria-label="Call Clothcare"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
 </div></header>
 
@@ -308,6 +308,36 @@ nav .btn{min-height:42px;padding:8px 16px;font-size:15px;color:#fff}
 .tl b{display:block}.tl span{color:var(--mut);font-size:14px}
 @media(max-width:620px){#track .tbox{grid-template-columns:1fr}}
 </style>
+<style>
+#myplan .mp-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;margin-top:18px;max-width:760px}
+#myplan input{font:16px Poppins,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px;width:100%}
+#myplan input:focus{border-color:var(--blue2);outline:0}
+#myplan label{display:grid;gap:5px;font-weight:600;font-size:13.5px}
+.pcard{background:var(--blue);color:#fff;border-radius:22px;padding:20px;max-width:620px;margin-top:16px}
+.pcard .pt{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pcard h3{margin:0;font-size:20px}.pcard .pid{font-size:12.5px;color:#dce4ff}
+.pcard .big{font-size:40px;font-weight:800;line-height:1;margin-top:14px}.pcard .big small{font-size:15px;font-weight:500;color:#dce4ff}
+.pbar{height:12px;background:rgba(255,255,255,.22);border-radius:8px;margin:12px 0 8px;overflow:hidden}.pbar div{height:100%;background:#fff;border-radius:8px}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12.5px;color:#dce4ff}.pstats b{display:block;color:#fff;font-size:17px}
+.pcard .btn{background:#fff;color:#141a33;margin-top:14px;min-height:44px}
+.phist{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;max-width:620px;margin-top:12px}
+.phist h4{margin:0 0 6px;font-size:15px}.phist .ln{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.phist .ln:last-child{border:0}
+.phist .ln span{color:var(--mut);font-size:12.5px;display:block}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+@media(max-width:620px){#myplan .mp-form{grid-template-columns:1fr}}
+</style>
+<section id="myplan" style="background:var(--soft)"><div class="wrap">
+<h2>My plan</h2>
+<p class="lead">See your pieces left, pieces used and every pickup charged to your plan.</p>
+<form class="mp-form" id="mpf" novalidate>
+<label>Phone number<input id="mpph" type="tel" inputmode="numeric" placeholder="10-digit mobile"></label>
+<label>Plan ID or booking ID<input id="mpid" placeholder="e.g. PL-261228-AB12" autocomplete="off"></label>
+<button class="btn wa" id="mpb" style="align-self:end;min-height:48px">Show my plan</button>
+</form>
+<p class="err" id="mpe" aria-live="polite" style="margin-top:8px"></p>
+<div id="mpres" aria-live="polite"></div>
+</div></section>
+
 <section id="track"><div class="wrap">
 <h2>Track your order</h2>
 <p class="lead">Enter the booking ID from your WhatsApp message and your phone number.</p>
@@ -351,6 +381,27 @@ footer .logo{color:#fff}footer p{margin:0;font-size:14px}
 
 <div class="bar"><a class="btn ghost" href="#prices">Prices</a><a class="btn wa" href="#book">Book pickup on WhatsApp</a></div>
 
+<style>
+@media(max-width:600px){
+body{font-size:15px}
+h2{font-size:24px;letter-spacing:-.3px}
+.lead{font-size:14.5px}
+.hero h1{font-size:30px;letter-spacing:-.6px}
+.hero p{font-size:14.5px;margin:10px 0 16px}
+.facts b{font-size:17px}.facts{font-size:12.5px}
+.btn{font-size:15px;min-height:46px;padding:10px 16px}
+.step h3,.x h3{font-size:15.5px}.step p,.x p{font-size:13.5px}
+.plan h3{font-size:16px}.plan strong{font-size:22px}
+.pane h3{font-size:19px}.pane .sub{font-size:13.5px;margin-bottom:12px}
+.tile b{font-size:13.5px}.tile small{font-size:12px}.tile{padding:10px;gap:6px}.tile .ic{width:34px;height:34px}
+.mode{font-size:13px;padding:8px 12px}
+.okscr h3{font-size:22px}.bid{font-size:17px}
+.pcard .big{font-size:32px}.pcard h3{font-size:18px}
+section{padding:40px 0}
+summary{font-size:14.5px}
+.logo{font-size:19px}
+}
+</style>
 <script src="qrcode.js"></script>
 <script>
 {
@@ -467,11 +518,11 @@ function foot() {
 }
 function review() {
  const n = pieces();
- const rows = PRICES.map(([nm,p],i) => B.qty[i] ? `<div class="ln"><span>${nm} × ${B.qty[i]}</span><span>₹${B.qty[i]*p}</span></div>` : "").join("");
+ const rows = PRICES.map(([nm,p],i) => B.qty[i] ? `<div class="ln"><span>${nm} × ${B.qty[i]}</span><span>${B.mode === "plan" ? B.qty[i] + " pcs" : "₹" + B.qty[i]*p}</span></div>` : "").join("");
  $("rev").innerHTML = `<div><button type="button" class="ed" data-go="0">Edit</button><h4>Clothes</h4>${B.mode === "count" ? "<p>We'll count your clothes at pickup.</p>" : rows || "<p>Monthly plan pickup</p>"}
   ${B.addons.length ? `<div class="ln"><span>Add-ons</span><span>${esc(B.addons.join(", "))}</span></div>` : ""}
   ${n && B.mode !== "plan" ? `<div class="tt"><span>${n} pieces</span><span>₹${total()}</span></div><p style="font-size:12.5px;color:var(--mut)">Final amount confirmed after counting at pickup. Pickup &amp; delivery free.</p>` : ""}
-  ${B.mode === "plan" ? `<p>${B.plan ? `Covered by your ${esc(B.plan.plan)} plan (${B.plan.remaining} pieces left).` : "Comes off your monthly plan."}</p>` : ""}</div>
+  ${B.mode === "plan" ? (B.plan ? `<div class="ln"><span>Plan balance now</span><span>${B.plan.remaining} pcs</span></div>${n ? `<div class="ln"><span>This pickup (approx)</span><span>−${Math.min(n, B.plan.remaining)} pcs</span></div><div class="tt"><span>Balance after pickup</span><span>${Math.max(0, B.plan.remaining - n)} pcs</span></div>${n > B.plan.remaining ? `<p style="font-size:12.5px;color:var(--coral)">${n - B.plan.remaining} pieces are over your balance and will be charged at normal prices.</p>` : ""}` : ""}<p style="font-size:12.5px;color:var(--mut)">Final count confirmed at pickup.</p>` : "<p>Comes off your monthly plan.</p>") : ""}</div>
   <div><button type="button" class="ed" data-go="2">Edit</button><h4>Pickup</h4><p><b>${esc(fmt(B.date))}, ${esc(B.slot)}</b></p></div>
   <div><button type="button" class="ed" data-go="1">Edit</button><h4>Address</h4><p>${esc($("ad").value.trim())}, ${esc($("ar").value)}${B.loc.p ? " · 📍 location shared" : ""}</p>
   ${$("dd").checked ? `<p style="margin-top:6px"><b>Deliver to:</b> ${esc($("da").value.trim())}${B.loc.d ? " · 📍" : ""}</p>` : `<p style="margin-top:4px;color:var(--mut);font-size:13.5px">Delivery to the same address</p>`}</div>`;
@@ -514,7 +565,7 @@ function confirmScreen(id, plan) {
  const d = $("done"); d.hidden = false;
  d.innerHTML = `<div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
   <h3>Booking confirmed!</h3><div class="bid">${esc(id)}</div>
-  <p class="lead" style="margin:6px auto 0">Pickup <b>${esc(fmt(B.date))}, ${esc(B.slot)}</b>${pieces() && B.mode === "items" ? ` · ${pieces()} pieces · est. ₹${total()}` : ""}${plan ? `<br>${esc(plan.plan)} plan: ${plan.remaining} pieces left` : ""}</p>
+  <p class="lead" style="margin:6px auto 0">Pickup <b>${esc(fmt(B.date))}, ${esc(B.slot)}</b>${pieces() && B.mode === "items" ? ` · ${pieces()} pieces · est. ₹${total()}` : ""}${plan ? `<br><b>${esc(plan.plan)} plan:</b> ${plan.remaining} pieces available${pieces() && B.mode === "plan" ? ` · about ${Math.max(0, plan.remaining - pieces())} left after this pickup` : ""}` : ""}</p>
   <div class="next"><div><i>1</i><b>Confirmation</b><span>Tap below to get your summary on WhatsApp</span></div><div><i>2</i><b>Partner assigned</b><span>We confirm your pickup partner</span></div><div><i>3</i><b>Pickup</b><span>Counted at your door, slip given</span></div><div><i>4</i><b>Back in 24 hrs</b><span>Pressed, sealed, on hangers</span></div></div>
   <div class="dacts"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">Get confirmation on WhatsApp</a><button type="button" class="btn ghost" id="trk" style="color:var(--ink)">Track this order</button><button type="button" class="btn ghost" id="again" style="color:var(--ink)">Book another</button></div>
   <p style="font-size:13px;color:var(--mut);margin-top:14px">Save your booking ID. You can track it anytime under "Track order".</p>`;
@@ -522,6 +573,41 @@ function confirmScreen(id, plan) {
  $("again").addEventListener("click", () => location.reload());
  $("wiz").scrollIntoView({ block: "start" });
 }
+
+// hide the sticky phone bar while the booking form is on screen
+{ const bar = document.querySelector(".bar"); if (bar && "IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => bar.style.display = e.isIntersecting ? "none" : ""), { threshold: 0.05 }); io.observe($("book")); } }
+// ---------- my plan ----------
+const planHTML = j => {
+ if (j.plan) {
+  const p = j.plan, pct = Math.round(p.remaining / p.pieces * 100);
+  return `<div class="pcard"><div class="pt"><div><h3>${esc(p.plan)} plan</h3><div class="pid">${esc(p.planId)}</div></div><span class="badge">Active · till ${esc(fmt(p.expires))}</span></div>
+   <div class="big">${p.remaining} <small>of ${p.pieces} pieces left</small></div>
+   <div class="pbar" role="img" aria-label="${pct}% of plan left"><div style="width:${pct}%"></div></div>
+   <div class="pstats"><div><b>${p.pieces}</b>In plan</div><div><b>${p.used}</b>Used</div><div><b>${p.remaining}</b>Balance</div></div>
+   <a class="btn" href="#book" id="useplan">Book a pickup with my plan</a></div>
+   <div class="phist"><h4>Plan usage</h4>${p.history && p.history.length ? p.history.map(h => `<div class="ln"><div>${esc(h.id)}<span>${esc(fmt(h.date))} · ${esc(h.status)}${h.total > h.pieces ? ` · ${h.total - h.pieces} extra pcs charged` : ""}</span></div><b>−${h.pieces} pcs</b></div>`).join("") : `<p style="margin:0;color:var(--mut);font-size:14px">No pickups on this plan yet.</p>`}</div>`;
+ }
+ if (j.pending && j.pending.length) { const q = j.pending[0]; return `<div class="phist"><h4>${esc(q.plan)} plan · waiting for payment</h4><p style="margin:0 0 6px;font-size:14px">Plan ID ${esc(q.planId)} · ${q.pieces || ""} pieces · ₹${q.price}. Your plan starts once we receive payment.</p>${payCard(q.price, q.planId, "Pay for your plan")}</div>`; }
+ return `<div class="phist"><h4>No active plan</h4><p style="margin:0 0 10px;font-size:14px;color:var(--mut)">${j.expired ? "Your last plan has ended. " : ""}Save up to 25% with a monthly plan.</p><a class="btn wa" href="#prices">See monthly plans</a></div>`;
+};
+const showPlan = j => {
+ B.plan = j.plan; planNote();
+ $("mpres").innerHTML = planHTML(j);
+ const u = $("useplan"); if (u) u.addEventListener("click", () => { document.querySelector('.mode[data-m="plan"]').click(); go(0); });
+};
+async function loadPlan(phone, id) {
+ const j = await api("customer", { phone, id });
+ store.set("cc_customer", { ...(store.get("cc_customer") || {}), phone, lastId: store.get("cc_customer")?.lastId || id });
+ showPlan(j); return j;
+}
+$("mpf").addEventListener("submit", async e => {
+ e.preventDefault(); $("mpe").textContent = ""; const ph = $("mpph").value.replace(/\D/g,"").slice(-10), id = $("mpid").value.trim();
+ if (ph.length !== 10 || !id) { $("mpe").textContent = "Enter your phone number and a plan or booking ID"; return; }
+ $("mpb").disabled = true; $("mpb").textContent = "Checking…";
+ try { await loadPlan(ph, id); } catch (err3) { $("mpe").textContent = err3.message; }
+ $("mpb").disabled = false; $("mpb").textContent = "Show my plan";
+});
+document.querySelector('.mode[data-m="plan"]').addEventListener("click", () => { if (!B.plan && me?.phone && me?.lastId) loadPlan(me.phone, me.lastId).catch(() => {}); });
 
 // ---------- welcome back / reorder ----------
 if (me && me.phone) {
@@ -533,7 +619,10 @@ if (me && me.phone) {
  if (me.loc) { B.loc.p = me.loc; $("gl1").classList.add("ok"); $("gl1").querySelector("span").textContent = "Saved location"; $("lm1").innerHTML = `Using your saved location · <a href="${esc(me.loc)}" target="_blank" rel="noopener">check on map</a> · tap the button to update`; }
  $("reo").hidden = !last;
  $("reo").addEventListener("click", () => { (me.qty || []).forEach((q,i) => { if (i < B.qty.length) B.qty[i] = q; }); drawQty(); go(2); });
- $("pbal").addEventListener("click", async () => {
+ if (me.lastId) { $("mpph").value = me.phone; $("mpid").value = me.lastId;
+  loadPlan(me.phone, me.lastId).then(j => { if (j.plan) { $("wbp").innerHTML = `<b>${esc(j.plan.plan)} plan:</b> ${j.plan.remaining} of ${j.plan.pieces} pieces left · till ${esc(fmt(j.plan.expires))}`; $("pbal").textContent = "View plan usage"; } }).catch(() => {}); }
+ $("pbal").addEventListener("click", () => { $("myplan").scrollIntoView(); if (!$("mpres").innerHTML) $("mpf").requestSubmit(); });
+ if (false) $("pbal").addEventListener("click", async () => {
   $("wbp").textContent = "Checking…";
   try {
    const j = await api("customer", { phone: me.phone, id: me.lastId });
@@ -574,7 +663,8 @@ function planDialog(name) {
     const n = new Date();
     j = { planId: "PL-" + String(n.getFullYear()).slice(2) + String(n.getMonth()+1).padStart(2,"0") + String(n.getDate()).padStart(2,"0") + "-" + Math.random().toString(36).slice(2,6).toUpperCase(), offline: true };
    }
-   store.set("cc_customer", { ...(me || {}), name: $("pn").value.trim(), phone, area: $("pa").value, address: $("pad").value.trim(), lastId: j.planId });
+   store.set("cc_customer", { ...(me || {}), name: $("pn").value.trim(), phone, area: $("pa").value, address: $("pad").value.trim(), lastId: j.planId, planId: j.planId });
+   $("mpph").value = phone; $("mpid").value = j.planId;
    const msg = `*Clothcare monthly plan*\nPlan ID: *${j.planId}*\nPlan: ${name} (${pcs} pieces, ₹${price})\nName: ${$("pn").value.trim()}\nPhone: ${phone}\nArea: ${$("pa").value}\nAddress: ${$("pad").value.trim()}\nI'm paying by UPI now. Please activate my plan.`;
    const upi = UPI ? `upi://pay?pa=${encodeURIComponent(UPI)}&pn=Clothcare&am=${price}&cu=INR&tn=${encodeURIComponent(j.planId)}` : "";
    $("pbody").innerHTML = `<div class="tick" style="width:70px;height:70px"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
