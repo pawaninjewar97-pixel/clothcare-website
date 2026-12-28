@@ -122,6 +122,7 @@ nav .btn{min-height:42px;padding:8px 16px;font-size:15px;color:#fff}
 <div class="plan pop"><div><h3>Family<span class="tag">Popular</span></h3><small>60 pieces a month · family of 3–4</small><button type="button" class="btn" data-plan="Family" style="background:#fff;color:#141a33">Choose Family</button></div><strong>₹1,249</strong></div>
 <div class="plan"><div><h3>Premium</h3><small>100 pieces a month · large families</small><button type="button" class="btn wa" data-plan="Premium">Choose Premium</button></div><strong>₹1,999</strong></div>
 </div>
+<div class="full" id="planincl" style="grid-column:1/-1"></div>
 </div></div></section>
 
 <style>
@@ -188,6 +189,12 @@ nav .btn{min-height:42px;padding:8px 16px;font-size:15px;color:#fff}
 .tile .ic{width:40px;height:40px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--blue2)}
 .tile.on .ic{background:var(--blue);color:#fff}
 .tile b{font-size:14.5px;line-height:1.2}.tile small{color:var(--mut);font-size:13px}
+.tile .un{display:none;font-weight:600;color:var(--green)}.tile .un.nu{color:var(--coral)}
+.planmode .tile .un{display:block}.planmode .tile .pr{display:none}.planmode .tile.off{opacity:.75}
+.incl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.incl>div{background:color-mix(in srgb,var(--green) 9%,var(--card));border-radius:14px;padding:10px 12px}.incl .no{background:color-mix(in srgb,var(--coral) 9%,var(--card))}
+.incl h4{margin:0 0 4px;font-size:13px}.incl p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.45}
+@media(max-width:700px){.incl{grid-template-columns:1fr}}
 .tq{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:12px;padding:3px}
 .tq button{width:38px;height:38px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:700 20px Poppins,sans-serif;cursor:pointer}
 .tq output{font-weight:700;font-size:16px;min-width:24px;text-align:center}
@@ -427,6 +434,15 @@ const ICONS = {
 };
 const AREAS = ["Ajni","Ambazari","Bajaj Nagar","Beltarodi","Besa","Bhamti","Chhatrapati Nagar","Civil Lines","Dhantoli","Dharampeth","Dighori","Ghogli","Gittikhadan","Godhni","Gokulpeth","Hingna Road","Hudkeshwar","Indora","Jaitala","Jaripatka","Kalamna","Khamla","Koradi Road","Lakadganj","Laxmi Nagar","Mahal","Manewada","Manish Nagar","Mankapur","MIHAN","Nandanvan","Narendra Nagar","Narsala","Pardi","Parsodi","Pipla","Pratap Nagar","Ramdaspeth","Ravi Nagar","Sadar","Sakkardara","Seminary Hills","Shankar Nagar","Shivaji Nagar","Sitabuldi","Somalwada","Sonegaon","Swavalambi Nagar","Trimurti Nagar","Wadi","Wanadongri","Wardha Road","Wardhaman Nagar","Zingabai Takli","Other area"];
 const PLANS = { Basic: [30,649], Family: [60,1249], Premium: [100,1999] };
+// Plan pieces each item uses (0 = not covered, charged at normal price). Keep in step with PLAN_UNITS in the Google script.
+const UNITS = { "Shirt":1,"Trouser / jeans":1,"T-shirt":1,"Kurta":1,"Kids wear":1,"Dupatta":1,"Salwar suit":2,"Bedsheet, single":2,"Bedsheet, double":2,"Cotton saree":3,"Silk saree":0,"Blazer / coat":0,"Lehenga":0,"Gift box":0 };
+const unitTxt = n => UNITS[n] === 1 ? "1 plan piece" : UNITS[n] ? `counts as ${UNITS[n]} pieces` : `not in plan · ₹${PRICES.find(p => p[0] === n)[1]}`;
+const INCL = () => `<div class="incl"><div><h4>Included · 1 piece each</h4><p>${Object.keys(UNITS).filter(k => UNITS[k] === 1).join(", ")}</p></div><div><h4>Included · counts as more</h4><p>${Object.keys(UNITS).filter(k => UNITS[k] > 1).map(k => `${k} = ${UNITS[k]} pieces`).join(", ")}</p></div><div class="no"><h4>Not included · normal price</h4><p>${Object.keys(UNITS).filter(k => !UNITS[k]).map(k => `${k} ₹${PRICES.find(p => p[0] === k)[1]}`).join(", ")}</p></div></div>`;
+// split the current selection between the plan and extra charges
+queueMicrotask(() => { const el = $("planincl"); if (el) el.innerHTML = `<h3 style="font-size:17px;margin:4px 0 0">What a plan covers</h3>` + INCL(); });
+const planSplit = () => { let left = B.plan ? B.plan.remaining : Infinity, used = 0, extra = 0, extraN = 0;
+ PRICES.forEach(([n,pr],i) => { for (let k = 0; k < B.qty[i]; k++) { const u = UNITS[n]; if (u && left - used >= u) used += u; else { extra += pr; extraN++; } } });
+ return { used, extra, extraN }; };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -461,14 +477,14 @@ const total = () => { const t = B.qty.reduce((s,q,i) => s + q*PRICES[i][1], 0); 
 const itemList = () => PRICES.map(([n],i) => B.qty[i] ? `${n} x${B.qty[i]}` : "").filter(Boolean).join(", ");
 const service = () => (B.mode === "plan" ? "Monthly plan" : "Regular ironing") + (B.addons.length ? " + " + B.addons.join(", ") : "");
 
-$("tiles").innerHTML = PRICES.map(([n,p,ic],i) => `<div class="tile" id="t${i}"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[ic]}</svg></span><div><b>${n}</b><br><small>₹${p} per piece</small></div><div class="tq"><button type="button" data-m="${i}" aria-label="One less ${n}">−</button><output id="q${i}">0</output><button type="button" data-p="${i}" aria-label="One more ${n}">+</button></div></div>`).join("");
+$("tiles").innerHTML = PRICES.map(([n,p,ic],i) => `<div class="tile" id="t${i}"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[ic]}</svg></span><div><b>${n}</b><br><small class="pr">₹${p} per piece</small><small class="un ${UNITS[n] ? "" : "nu"}">${unitTxt(n)}</small></div><div class="tq"><button type="button" data-m="${i}" aria-label="One less ${n}">−</button><output id="q${i}">0</output><button type="button" data-p="${i}" aria-label="One more ${n}">+</button></div></div>`).join("");
 $("tiles").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const i = +(b.dataset.p ?? b.dataset.m); B.qty[i] = Math.max(0, B.qty[i] + (b.dataset.p !== undefined ? 1 : -1)); drawQty(); });
 const drawQty = () => { B.qty.forEach((q,i) => { $("q"+i).textContent = q; $("t"+i).classList.toggle("on", q > 0); }); foot(); };
-document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => { B.mode = b.dataset.m; document.querySelectorAll(".mode").forEach(x => x.setAttribute("aria-pressed", x === b)); $("tiles").hidden = B.mode === "count"; planNote(); foot(); }));
+document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => { B.mode = b.dataset.m; document.querySelectorAll(".mode").forEach(x => x.setAttribute("aria-pressed", x === b)); $("tiles").hidden = B.mode === "count"; $("wiz").classList.toggle("planmode", B.mode === "plan"); planNote(); foot(); }));
 document.querySelectorAll(".addon").forEach(b => b.addEventListener("click", () => { const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); B.addons = on ? [...B.addons, b.dataset.x] : B.addons.filter(x => x !== b.dataset.x); foot(); }));
 const planNote = () => {
  const n = $("pnote"); n.hidden = B.mode !== "plan";
- n.innerHTML = B.plan ? `<b>${esc(B.plan.plan)} plan:</b> ${B.plan.remaining} pieces left until ${esc(fmt(B.plan.expires))}. Pieces in this pickup come off your plan.` : `Pieces come off your active monthly plan at pickup. No plan yet? <a href="#prices">Choose a plan</a>.`;
+ n.innerHTML = (B.plan ? `<b>${esc(B.plan.plan)} plan:</b> ${B.plan.remaining} pieces left until ${esc(fmt(B.plan.expires))}.` : `Pieces come off your active monthly plan at pickup. No plan yet? <a href="#prices">Choose a plan</a>.`) + INCL();
 };
 
 // days
@@ -518,17 +534,18 @@ $("prev").addEventListener("click", () => go(Math.max(0, B.step - 1)));
 document.querySelectorAll("#prog button").forEach((b,i) => b.addEventListener("click", () => { if (i <= B.step) return go(i); for (let s = B.step; s < i; s++) if (!validate(s)) return go(s); go(i); }));
 function foot() {
  const n = pieces();
- const what = B.mode === "count" ? "Count at pickup" : B.mode === "plan" ? (n ? `${n} pieces from your plan` : "Monthly plan pickup") : n ? `${n} piece${n>1?"s":""}` : "No items yet";
- const money = B.mode === "plan" ? "Covered by plan" : B.mode === "count" ? "Pay after counting" : `₹${total()}`;
+ const what = B.mode === "count" ? "Count at pickup" : B.mode === "plan" ? (n ? `${planSplit().used} plan pieces${planSplit().extraN ? ` · ${planSplit().extraN} item${planSplit().extraN > 1 ? "s" : ""} charged` : ""}` : "Monthly plan pickup") : n ? `${n} piece${n>1?"s":""}` : "No items yet";
+ const sp = planSplit();
+ const money = B.mode === "plan" ? (sp.extra ? `₹${sp.extra} extra` : "Covered by plan") : B.mode === "count" ? "Pay after counting" : `₹${total()}`;
  $("sum").innerHTML = `<b>${money}</b>${what}${B.addons.length ? " · " + B.addons.length + " add-on" + (B.addons.length > 1 ? "s" : "") : ""}`;
 }
 function review() {
  const n = pieces();
- const rows = PRICES.map(([nm,p],i) => B.qty[i] ? `<div class="ln"><span>${nm} × ${B.qty[i]}</span><span>${B.mode === "plan" ? B.qty[i] + " pcs" : "₹" + B.qty[i]*p}</span></div>` : "").join("");
+ const rows = PRICES.map(([nm,p],i) => B.qty[i] ? `<div class="ln"><span>${nm} × ${B.qty[i]}</span><span>${B.mode === "plan" ? (UNITS[nm] ? `${B.qty[i]*UNITS[nm]} plan pcs` : `₹${B.qty[i]*p}`) : "₹" + B.qty[i]*p}</span></div>` : "").join("");
  $("rev").innerHTML = `<div><button type="button" class="ed" data-go="0">Edit</button><h4>Clothes</h4>${B.mode === "count" ? "<p>We'll count your clothes at pickup.</p>" : rows || "<p>Monthly plan pickup</p>"}
   ${B.addons.length ? `<div class="ln"><span>Add-ons</span><span>${esc(B.addons.join(", "))}</span></div>` : ""}
   ${n && B.mode !== "plan" ? `<div class="tt"><span>${n} pieces</span><span>₹${total()}</span></div><p style="font-size:12.5px;color:var(--mut)">Final amount confirmed after counting at pickup. Pickup &amp; delivery free.</p>` : ""}
-  ${B.mode === "plan" ? (B.plan ? `<div class="ln"><span>Plan balance now</span><span>${B.plan.remaining} pcs</span></div>${n ? `<div class="ln"><span>This pickup (approx)</span><span>−${Math.min(n, B.plan.remaining)} pcs</span></div><div class="tt"><span>Balance after pickup</span><span>${Math.max(0, B.plan.remaining - n)} pcs</span></div>${n > B.plan.remaining ? `<p style="font-size:12.5px;color:var(--coral)">${n - B.plan.remaining} pieces are over your balance and will be charged at normal prices.</p>` : ""}` : ""}<p style="font-size:12.5px;color:var(--mut)">Final count confirmed at pickup.</p>` : "<p>Comes off your monthly plan.</p>") : ""}</div>
+  ${B.mode === "plan" ? (() => { const sp = planSplit(); return `${B.plan ? `<div class="ln"><span>Plan balance now</span><span>${B.plan.remaining} pcs</span></div>` : ""}<div class="ln"><span>Plan pieces used (approx)</span><span>−${sp.used} pcs</span></div>${B.plan ? `<div class="ln"><span>Balance after pickup</span><span>${B.plan.remaining - sp.used} pcs</span></div>` : ""}${sp.extra ? `<div class="tt"><span>Extra to pay (${sp.extraN} item${sp.extraN > 1 ? "s" : ""} not covered)</span><span>₹${sp.extra}</span></div>` : `<div class="tt"><span>To pay</span><span>₹0 · covered</span></div>`}<p style="font-size:12.5px;color:var(--mut)">Silk sarees, blazers, lehengas and gift boxes are charged at normal price. Final count confirmed at pickup.</p>`; })() : ""}</div>
   <div><button type="button" class="ed" data-go="2">Edit</button><h4>Pickup</h4><p><b>${esc(fmt(B.date))}, ${esc(B.slot)}</b></p></div>
   <div><button type="button" class="ed" data-go="1">Edit</button><h4>Address</h4><p>${esc($("ad").value.trim())}, ${esc($("ar").value)}${B.loc.p ? " · 📍 location shared" : ""}</p>
   ${$("dd").checked ? `<p style="margin-top:6px"><b>Deliver to:</b> ${esc($("da").value.trim())}${B.loc.d ? " · 📍" : ""}</p>` : `<p style="margin-top:4px;color:var(--mut);font-size:13.5px">Delivery to the same address</p>`}</div>`;
@@ -539,7 +556,7 @@ function review() {
 const waText = id => [
  "*Clothcare booking*", `Booking ID: *${id}*`, `Name: ${$("nm").value.trim()}`, `Service: ${service()}`, "",
  "*Items*", B.mode === "count" || !pieces() ? "• To be counted at pickup" : PRICES.map(([n,pr],i) => B.qty[i] ? `• ${n} x${B.qty[i]} = ₹${B.qty[i]*pr}` : "").filter(Boolean).join("\n"),
- pieces() && B.mode !== "plan" ? `*Total: ${pieces()} pieces, ₹${total()}*\n(Final amount confirmed after counting at pickup)` : B.mode === "plan" ? "Covered by my monthly plan" : "", "",
+ pieces() && B.mode !== "plan" ? `*Total: ${pieces()} pieces, ₹${total()}*\n(Final amount confirmed after counting at pickup)` : B.mode === "plan" ? `*Monthly plan:* about ${planSplit().used} plan pieces${planSplit().extra ? `, ₹${planSplit().extra} extra for items not covered` : ", nothing extra to pay"}` : "", "",
  `*Pickup:* ${fmt(B.date)}, ${B.slot}`, `Address: ${$("ad").value.trim()}, ${$("ar").value}`, B.loc.p ? `Location: ${B.loc.p}` : "",
  `*Delivery:* ${$("dd").checked ? $("da").value.trim() : "Same as pickup address"}`, $("dd").checked && B.loc.d ? `Delivery location: ${B.loc.d}` : "",
  $("nt").value.trim() ? `Note: ${$("nt").value.trim()}` : ""
@@ -646,7 +663,7 @@ document.querySelectorAll("[data-plan]").forEach(b => b.addEventListener("click"
 function planDialog(name) {
  const [pcs, price] = PLANS[name];
  const me = store.get("cc_customer");
- $("pbody").innerHTML = `<h3 style="margin:0;font-size:22px">${name} plan · ₹${price.toLocaleString("en-IN")}</h3><p style="margin:0;color:var(--mut)">${pcs} pieces a month, any number of pickups, valid 30 days from payment.</p>
+ $("pbody").innerHTML = `<h3 style="margin:0;font-size:22px">${name} plan · ₹${price.toLocaleString("en-IN")}</h3><p style="margin:0;color:var(--mut)">${pcs} pieces a month, any number of pickups, valid 30 days from payment.</p><details><summary style="min-height:36px;font-size:14px">What's included</summary>${INCL()}</details>
   <form id="pf" style="display:grid;gap:12px" novalidate>
   <label>Your name<input id="pn" autocomplete="name" value="${esc(me?.name)}"></label>
   <label>WhatsApp number<input id="pp2" type="tel" inputmode="numeric" value="${esc(me?.phone)}"></label>
