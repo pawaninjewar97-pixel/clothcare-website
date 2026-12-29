@@ -112,9 +112,9 @@ async function load(quiet) {
 }
 
 const TABS = {
-  Delivery: [["pick","Pickups",o=>o.status===ST.SCHEDULED&&mine(o,"pickupBy")],["drop","Deliveries",o=>(o.status===ST.READY||o.status===ST.OUT)&&mine(o,"deliveryBy")],["due","Payment due",o=>o.status===ST.UNPAID&&mine(o,"deliveryBy")],["earn","My earnings"]],
-  Presser: [["todo","To press",o=>o.status===ST.PICKED&&mine(o,"presser")],["doing","Pressing",o=>o.status===ST.PRESSING&&mine(o,"presser")],["earn","My earnings"]],
-  Admin: [["dash","Dashboard"],["new","Upcoming pickups",o=>o.status===ST.NEW||o.status===ST.SCHEDULED],["all","All orders"],["plans","Plans"],["pay","Staff pay"],["staff","Staff"]]
+  Delivery: [["pick","Pickups",o=>o.status===ST.SCHEDULED&&mine(o,"pickupBy")],["drop","Deliveries",o=>(o.status===ST.READY||o.status===ST.OUT)&&mine(o,"deliveryBy")],["due","Payment due",o=>o.status===ST.UNPAID&&mine(o,"deliveryBy")],["earn","My earnings"],["train","🎓 Training"]],
+  Presser: [["todo","To press",o=>o.status===ST.PICKED&&mine(o,"presser")],["doing","Pressing",o=>o.status===ST.PRESSING&&mine(o,"presser")],["earn","My earnings"],["train","🎓 Training"]],
+  Admin: [["dash","Dashboard"],["new","Upcoming pickups",o=>o.status===ST.NEW||o.status===ST.SCHEDULED],["all","All orders"],["plans","Plans"],["pay","Staff pay"],["staff","Staff"],["train","🎓 Academy"]]
 };
 
 function render() {
@@ -134,6 +134,7 @@ function draw() {
   $("tabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.t; draw(); }));
   const t = tabs.find(x => x[0] === S.tab);
   const v = $("view");
+  if (S.tab === "train") return trainView(v);
   if (S.tab === "earn") return earnView(v);
   if (S.tab === "dash") return dashView(v);
   if (S.tab === "staff") return staffView(v);
@@ -263,6 +264,15 @@ function action(a, o) {
 }
 
 // ---------- VIEWS ----------
+const ACADEMY = "/academy/", COACH = "https://claude.ai/artifact/XUSTkiEE3gVxMwebr4AvEw#coach";
+function trainView(v) {
+  const r = { Admin: "admin", Delivery: "delivery", Presser: "presser" }[S.user.role] || "";
+  const what = { Admin: "एडमिन पोर्टल गाइड", Delivery: "डिलीवरी ऐप गाइड + पिकअप-डिलीवरी ट्रेनिंग", Presser: "प्रेसर ऐप गाइड + क्वालिटी प्रेस SOP" }[S.user.role] || "";
+  try { localStorage.setItem("cc_staff_name", JSON.stringify({ name: S.user.name, role: r })); } catch {}
+  v.innerHTML = `<div class="card train"><h3>Clothcare Academy</h3><p>हिंदी वीडियो, छोटा क्विज़ और सर्टिफ़िकेट। आपकी ट्रेनिंग: ${esc(what)}।</p><a class="btn" href="${ACADEMY}#${r}">ट्रेनिंग शुरू करें</a></div>
+    <div class="card"><h3>AI कोच से प्रैक्टिस</h3><p class="mut" style="margin:4px 0 10px">सवाल पूछें या ग्राहक से बातचीत की रोल-प्ले करें। Claude अकाउंट से खुलता है।</p><a class="btn l" href="${COACH}" target="_blank" rel="noopener">AI कोच खोलें ↗</a></div>
+    ${S.user.role === "Admin" ? `<div class="card"><h3>सभी रोल की ट्रेनिंग</h3><div class="acts">${[["sales","सेल्स"],["delivery","डिलीवरी"],["presser","प्रेसर"],["admin","एडमिन"]].map(([k,n]) => `<a class="btn l s" href="${ACADEMY}#${k}">${n}</a>`).join("")}</div><p class="mut" style="margin-top:8px">नए साथी को लिंक भेजें, जैसे सेल्स के लिए: clothcare.shop/academy/#sales</p></div>` : ""}`;
+}
 async function earnView(v) {
   v.innerHTML = `<p class="empty">Loading…</p>`;
   try {
@@ -332,5 +342,5 @@ async function staffView(v) {
 }
 
 render();
-setInterval(() => { if (S.user && !$("dlg").open && !["earn","staff","pay","plans"].includes(S.tab)) load(true); }, 60000);
+setInterval(() => { if (S.user && !$("dlg").open && !["earn","staff","pay","plans","train"].includes(S.tab)) load(true); }, 60000);
 }

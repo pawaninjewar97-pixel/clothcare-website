@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clothcare Academy</title>
+<meta name="claude:search" content="A training academy for a doorstep ironing business, with a virtual coach for every staff role: sales, delivery partner, presser and admin. Trainees watch Hindi training videos, take short quizzes, practise real conversations with an AI coach and earn a certificate. Blue and white, mobile-first, like an online course or onboarding portal.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fc,#0d1224);--card:light-dark(#fff,#161d36);--ink:light-dark(#141a33,#eef1fb);--mut:light-dark(#5b6170,#a7b0c8);--line:light-dark(#e3e7f0,#26304f);--blue:#2346d8;--blue2:light-dark(#eaf0ff,#1c2a5e);--coral:#ff6b4a;--green:#16a34a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Hind,Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.tab,.pill{font-family:Poppins,Hind,sans-serif}
+h1,h2,h3{line-height:1.12;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;border:0;background:var(--blue);color:#fff;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.l{background:var(--blue2);color:var(--blue)}:root[data-theme=dark] .btn.l{color:#c9d5ff}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.mut{color:var(--mut)}
+input,textarea,select{font:16px Hind,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#141a33;color:#fff}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+header .logo{display:flex;align-items:center;gap:10px;font:700 19px Poppins,sans-serif;color:#fff;text-decoration:none}
+header nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header nav a{color:#c9d2ef;text-decoration:none;font:600 14px Poppins,Hind,sans-serif;padding:8px 12px;border-radius:10px}
+header nav a[aria-current=page]{background:#2346d8;color:#fff}
+@media(max-width:600px){header .wrap{flex-wrap:wrap;padding-block:8px;gap:6px}header nav{margin-left:0;width:100%}}
+</style>
+<header><div class="wrap">
+<a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2346d8"/><path d="M20 9a3 3 0 0 1 3 3c0 1.6-1.4 2.3-3 3.2V17L8 27h24L20 17" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 31h12" stroke="#ff6b4a" stroke-width="2.6" stroke-linecap="round"/></svg>Clothcare Academy</a>
+<nav aria-label="Sections"><a href="#home">ट्रेनिंग</a><a href="#coach">AI कोच</a><a href="#team">टीम प्रोग्रेस</a></nav>
+</div></header>
+
+<style>
+.hero{background:#2346d8;color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;padding-top:34px;padding-bottom:34px}
+.hero h1{font-size:clamp(32px,5vw,50px);font-weight:800;letter-spacing:-1px}
+.hero p{font-size:18px;color:#dce4ff;max-width:560px}
+.hero .me{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;max-width:520px}
+.hero .me input{flex:1 1 200px;background:#fff;color:#141a33;border:0}
+.hero .me select{flex:1 1 160px;background:#fff;color:#141a33;border:0}
+.hero svg.coach{width:100%;max-width:400px;justify-self:center}
+.say{background:#fff;color:#141a33;border-radius:18px 18px 18px 4px;padding:12px 16px;font-size:16px;max-width:420px;margin-top:16px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero svg.coach{max-width:240px;order:-1}}
+</style>
+<section class="hero" id="v-home-hero"><div class="wrap">
+<div>
+<h1>नमस्ते! मैं आपकी Clothcare कोच हूँ</h1>
+<p>हर नए साथी के लिए ट्रेनिंग: वीडियो देखिए, छोटा क्विज़ दीजिए, असली बातचीत की प्रैक्टिस कीजिए, और सर्टिफ़िकेट पाइए।</p>
+<div class="me">
+<input id="tname" placeholder="आपका नाम" aria-label="आपका नाम" autocomplete="name">
+<select id="trole" aria-label="आपका रोल"><option value="">आपका रोल चुनें</option><option value="sales">सेल्स</option><option value="delivery">डिलीवरी पार्टनर</option><option value="presser">प्रेसर</option><option value="admin">एडमिन</option></select>
+</div>
+<div class="say" id="greet">अपना नाम और रोल चुनिए, मैं आपकी ट्रेनिंग शुरू करती हूँ।</div>
+</div>
+<svg class="coach" viewBox="0 0 400 420" role="img" aria-label="Clothcare virtual coach">
+<circle cx="200" cy="230" r="180" fill="#3557e6"/>
+<path d="M70 420c10-110 60-160 130-160s120 50 130 160Z" fill="#fff"/>
+<path d="M150 268l50 40 50-40" fill="none" stroke="#dce4ff" stroke-width="10"/>
+<rect x="168" y="330" width="64" height="40" rx="8" fill="#2346d8"/><text x="200" y="356" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="15" fill="#fff">COACH</text>
+<rect x="180" y="215" width="40" height="52" rx="14" fill="#c98b62"/>
+<ellipse cx="200" cy="170" rx="64" ry="72" fill="#d99c72"/>
+<path d="M134 168c-6-70 40-100 70-98 46 2 74 34 64 100-8-30-30-52-66-56-30 4-56 22-68 54Z" fill="#1f1a2e"/>
+<path d="M262 150c26 40 24 120-6 150 10-40 10-90 6-150Z" fill="#1f1a2e"/>
+<circle cx="176" cy="176" r="7" fill="#1f1a2e"/><circle cx="224" cy="176" r="7" fill="#1f1a2e"/>
+<path d="M180 206q20 18 40 0" fill="none" stroke="#7a3b2a" stroke-width="5" stroke-linecap="round"/>
+<circle cx="200" cy="150" r="5" fill="#d81b60"/>
+<g transform="translate(270,236)"><path d="M30 0a10 10 0 0 1 10 10c0 6-5 8-10 11v6L0 52h80L40 27" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+</div></section>
+
+<style>
+main{padding:26px 0 60px}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 14px}
+.sec-t h2{font-size:clamp(24px,3.4vw,32px)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.role{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;display:flex;flex-direction:column;gap:8px}
+.role[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue2)}
+.role b{font:700 19px Poppins,Hind,sans-serif}
+.bar{height:10px;border-radius:6px;background:var(--blue2);overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:6px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--blue2);color:var(--blue)}
+:root[data-theme=dark] .pill{color:#c9d5ff}
+.pill.ok{background:#dcfce7;color:#166534}
+</style>
+<main><div class="wrap">
+
+<section id="v-home">
+<div class="sec-t"><h2>अपना ट्रेनिंग रास्ता चुनें</h2><span class="mut">हर रोल में पहले "Clothcare की बुनियाद"</span></div>
+<div class="roles" id="roles"></div>
+
+<style>
+.course{margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
+.mods{display:flex;flex-direction:column;gap:10px}
+.mod{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;width:100%}
+.mod[aria-current=true]{border-color:var(--blue)}
+.mod .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--blue2);color:var(--blue);font:700 16px Poppins}
+.mod.done .n{background:var(--green);color:#fff}
+.mod span.t{font-weight:600;line-height:1.3}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px}
+.panel h3{font-size:22px;margin-bottom:6px}
+.vid{width:100%;max-height:72vh;border-radius:14px;background:#000;display:block;margin:10px 0}
+.keys{margin:10px 0 0;padding-left:20px}.keys li{margin:4px 0}
+.q{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.q p{font-weight:600;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:46px;cursor:pointer}
+.opt.right{border-color:var(--green);background:#dcfce7;color:#14532d}.opt.wrong{border-color:#dc2626;background:#fee2e2;color:#7f1d1d}
+.why{font-size:15px;margin-top:6px}
+.cert{border:3px solid var(--blue);border-radius:22px;padding:24px;text-align:center;background:linear-gradient(var(--card),var(--card))}
+.cert h3{font-size:28px;color:var(--blue)}
+@media(max-width:820px){.course{grid-template-columns:1fr}}
+</style>
+<div class="course" id="course" hidden>
+<div><div class="sec-t" style="margin:0 0 10px"><h2 id="ctitle" style="font-size:22px"></h2><span class="mut" id="cprog"></span></div><div class="mods" id="mods"></div></div>
+<div class="panel" id="panel"></div>
+</div>
+</section>
+
+<style>
+#v-coach .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.modes{display:flex;flex-direction:column;gap:10px}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:320px;max-height:62vh;overflow-y:auto;padding:4px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.5}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--bg);border:1.5px solid var(--line);border-bottom-left-radius:4px}
+.msg .who{display:block;font:600 12px Poppins,Hind;opacity:.75;margin-bottom:2px}
+.msg button{margin-top:6px;font:600 13px Poppins;background:none;border:0;color:var(--blue);cursor:pointer;padding:4px 0;min-height:32px}
+.ask{display:flex;gap:8px;margin-top:12px}.ask textarea{min-height:48px;max-height:140px;resize:vertical}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.score div{background:var(--bg);border-radius:12px;padding:10px}.score b{display:block;font:800 26px Poppins;color:var(--blue)}
+@media(max-width:820px){#v-coach .grid{grid-template-columns:1fr}}
+</style>
+<section id="v-coach" hidden>
+<div class="sec-t"><h2>AI कोच से प्रैक्टिस करें</h2><span class="mut" id="aiState">AI कोच तैयार हो रही है…</span></div>
+<div class="grid">
+<div class="modes" id="modes"></div>
+<div class="panel">
+<h3 id="chatTitle">कोच से कुछ भी पूछिए</h3>
+<p class="mut" id="chatSub" style="margin:0 0 8px">कीमतें, प्लान, SOP, ऐप, ग्राहक से बात: हिंदी या English में पूछें।</p>
+<div class="chat" id="chat" aria-live="polite"></div>
+<form class="ask" id="askForm"><textarea id="askIn" placeholder="यहाँ लिखें… (फ़ोन के कीबोर्ड का माइक भी चलेगा)" aria-label="आपका संदेश"></textarea><button class="btn" id="askBtn">भेजें</button></form>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn l" id="fbBtn" hidden>कोच से फ़ीडबैक लें</button><button class="btn l" id="resetBtn">नई बातचीत</button></div>
+<div id="fbOut"></div>
+<p class="mut" id="aiNote" style="font-size:14px;margin:10px 0 0" hidden>AI कोच इस डिवाइस पर उपलब्ध नहीं है। इसे Claude अकाउंट से खोलें (जैसे मालिक के फ़ोन पर ट्रेनिंग के समय)। वीडियो और क्विज़ हर जगह चलते हैं।</p>
+</div></div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+th{font:600 13px Poppins,Hind;color:var(--mut)}
+</style>
+<section id="v-team" hidden>
+<div class="sec-t"><h2>टीम की ट्रेनिंग प्रोग्रेस</h2><span class="mut" id="teamNote"></span></div>
+<div class="scroll"><table class="stack"><thead><tr><th>नाम</th><th>रोल</th><th>पूरा</th><th>क्विज़ स्कोर</th><th>प्रैक्टिस</th><th>आख़िरी बार</th></tr></thead><tbody id="teamRows"></tbody></table></div>
+<p class="mut" style="font-size:14px">हर ट्रेनी की प्रोग्रेस तभी यहाँ आती है जब वह इस पेज को Claude अकाउंट से खोलता है। बिना अकाउंट के प्रोग्रेस उसी फ़ोन में रहती है और सर्टिफ़िकेट स्क्रीन पर दिखता है।</p>
+</section>
+
+</div></main>
+
+<script>
+{
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+const KB = `Clothcare: doorstep ironing (steam press) service in Nagpur. Hub on Khadgaon Road, Wadi. Service area up to about 10 km: Lava, Datta Wadi, Wadi, Dabha, Vayusena Nagar, Kachimet, Hazari Pahad, Seminary Hills, Gorewada.
+Booking: clothcare.shop or WhatsApp +91 92268 32367. Pickup slots: morning 7-10 am, evening 6-9 pm. Pickup and delivery free. Clothes back within 24 hours, on hangers, in a cover, sealed with a numbered seal.
+Prices per piece (Rs): shirt 22, trouser/jeans 22, T-shirt 18, kurta 25, kids wear/school uniform 15, dupatta 15, salwar suit (3 pcs) 50, cotton saree 65, silk saree 120, bedsheet single 35, bedsheet double 50, blazer/coat 100, lehenga 250, gift box add-on 20.
+Monthly plans (30 days): Basic 30 pieces Rs 649, Family 60 pieces Rs 1,249, Premium 100 pieces Rs 1,999. Plan units: shirt, trouser, T-shirt, kurta, kids wear, dupatta = 1; salwar suit and bedsheets = 2; cotton saree = 3; silk saree, blazer, lehenga, gift box are charged separately. Plan pieces are held at booking and used at pickup.
+Launch offer: first 5 shirts pressed free on the first order. Payment: UPI QR (UPI ID 9657239410@ptsbi) or cash; plan customers use plan credit.
+Promises: count in front of customer, one order at a time at the hub, never mixed, sealed; not perfect = re-pressed free next day; damage settled within 24 hours.
+Staff app: clothcare.shop/app.html with a PIN. Statuses: New booking > Pickup scheduled > Picked up > Pressing > Ready for delivery > Out for delivery > Delivered, unpaid or Paid / closed (also Cancelled, Complaint). Admin confirms and assigns pickup/delivery partner and sends WhatsApp updates; edits orders; activates plans after payment; sees staff pay; adds/removes staff. Delivery partner: Pickups tab, Call, Map (exact pin), Picked up - count items (pre-filled from booking, correct with + and -), Save, Send WhatsApp update; Deliveries tab: Out for delivery, Delivered, choose UPI / Cash / Monthly plan / Not paid yet (UPI only after customer's phone shows success); Payment due tab: Payment received; My earnings; hand today's cash to admin in the evening. Presser: To press tab, Start pressing, Pressing tab, Packed & sealed with seal tag number; My earnings. Pay: presser Rs 6.50 per piece pressed; delivery Rs 40 per order delivered; admin confirms final pay.
+Delivery SOP: carry ID card, Clothcare T-shirt, empty bags, booking tags, seals, pen, charged phone, rain cover. Greet, never enter home without asking. Count each piece aloud in front of customer. Check pockets, return valuables at once. Show stains, tears, broken buttons to customer and write in app note. Keep silk saree, lehenga, blazer, embroidered clothes separate, wrap lightly, on top. One customer = one bag = one tag. Update app at the door. Bag in box or tied on bike, never on the ground, rain cover, no food or smoking near clothes. At hub re-count with presser. Delivery: hanger clothes hung straight, nothing on top of sealed bags, show seal and match number, count with customer, hand only to customer or an adult of the house. Complaints: do not argue, apologise, note, tell admin.
+Presser SOP: clean flat board cover, clean iron sole plate, filtered/RO water for steam, dry hands. One customer's bag at a time, match tag ID with app, count. Before pressing: empty pockets, read care label, stained or torn = do not press, photo to admin (heat sets stains). Iron temperature: 1 dot ~110°C synthetic/nylon; 2 dots ~150°C silk, wool, polyester; 3 dots ~200°C cotton, linen, denim; if unsure start low and test inside a hidden corner. Shirt order: collar (back then front), cuffs, sleeves, shoulders/yoke, back, front panels; iron between buttons with the tip, never over buttons; hang with top button closed. Trouser: pockets and waistband first, match inner and outer seams for one straight crease, never a double crease, press cloth on formal trousers to avoid shine. T-shirt inside out, never iron directly on prints. Kurta embroidery from the reverse with a press cloth. School uniform: set skirt pleats one by one, collar and badge straight, never remove name tags. Cotton saree medium-high with light steam; silk saree low heat with cotton press cloth, no water spray; zari and borders from reverse; fold evenly, pack in a box. Blazer/coat: steam, or press lightly through a cloth, never direct. Lehenga/sequins: reverse side, low heat or steam only. Bedsheet: fold in half, press, fold in quarters, edges matched. Dupatta: low heat, folded lengthwise. Quality check: no wrinkles, no shine marks, no double crease, crisp collar and cuffs, buttons intact, count correct; redo immediately if not. Cool 2-3 minutes before packing. Shirts, trousers, kurtas on hangers in cover; T-shirts and bedsheets folded; sarees and lehengas in a box. Re-count, seal, enter seal number, tap Packed & sealed. Safety: never leave the iron on clothes, switch off after work, do not use damaged wires.
+Sales SOP: targets are societies, townships, hostels, PGs, hotels, guest houses, salons, spas, clinics, hospitals, gyms, restaurants, caterers, offices, schools. Prepare: 50 pamphlets, price list, QR standee, 2 sample shirts packed on hangers, ID card, Clothcare T-shirt, tracker. Meet the decision maker: society secretary/chairman/committee; business owner/manager/housekeeping head. Society visits 10-12 am weekdays or Sunday morning; avoid business rush hours. 30-second pitch: greet, name, Clothcare, one line on service, hand the sample shirt, ask a question, let them talk. Society offer: no cost or contract for the society, first 5 shirts free for every flat, free ironing of security guards' uniforms, one fixed pickup day, partners carry ID. Business offer: fixed weekly pickup-delivery day, count slip every time, one monthly bill; bulk rates only after admin confirms, never promise discounts on your own. Objections: "expensive" - prices are close to local presswala plus free pickup/delivery, hangers, seal; "trust/damage" - count in front, every order recorded in app, damage settled in 24 hours; "already have presswala" - never criticise anyone, offer to try first 5 shirts free; "will think" - fix the next meeting date and time on the spot. Stall day: Sat/Sun 8-11 am at gate or clubhouse with permission, book on the customer's phone on clothcare.shop, add to WhatsApp broadcast only with consent. Close: fix pickup day/time, collection point, permission to post in residents' group; write in tracker the same day. Follow-up: thank-you WhatsApp same day, call after 3 days, ask for Google review and referral after first delivery (referral Rs 20 credit to both). Never: pamphlets or stalls without permission, own discounts or false promises, criticising competitors, sharing customer numbers. Daily: 5 new visits, 2 follow-up meetings, at least 1 stall a week, update tracker and report to admin every evening.
+Admin daily: morning confirm new bookings, afternoon check hub and pressing, evening reconcile payment due and cash, resolve complaints the same day.`;
+
+const V = f => "videos/" + f + ".mp4";
+const COACH_URL = "https://claude.ai/artifact/XUSTkiEE3gVxMwebr4AvEw#coach";
+const BASICS = [
+  { id: "b1", t: "Clothcare क्या है", v: V("brand"), k: ["डोरस्टेप स्टीम प्रेस सर्विस, नागपुर", "पिकअप-डिलीवरी फ़्री, 24 घंटे में हैंगर पर सील पैक", "शर्ट ₹22 से, मंथली प्लान ₹649 से"],
+    q: [["कपड़े कितने समय में वापस आते हैं?", ["48 घंटे", "24 घंटे में", "एक हफ़्ते में"], 1, "हमारा वादा: 24 घंटे में, हैंगर पर, सील पैक।"],
+        ["पिकअप और डिलीवरी का चार्ज?", ["₹20", "फ़्री", "₹40"], 1, "पिकअप और डिलीवरी फ़्री है।"]] },
+  { id: "b2", t: "हम कपड़ों का ध्यान कैसे रखते हैं", v: V("care"), k: ["गिनती ग्राहक के सामने", "एक समय में एक ऑर्डर, कभी मिक्स नहीं", "हर बैग पर नंबर वाली सील"],
+    q: [["हब पर एक समय में कितने ग्राहकों के कपड़े प्रेस टेबल पर?", ["एक", "दो", "जितने हो सकें"], 0, "एक समय, एक ऑर्डर: कपड़े कभी मिक्स नहीं होते।"],
+        ["कपड़ा ठीक से प्रेस न हो तो?", ["पैसे वापस", "अगले दिन मुफ़्त दोबारा प्रेस", "कुछ नहीं"], 1, "Not perfect? अगले दिन मुफ़्त दोबारा प्रेस।"]] },
+];
+const ROLES = {
+  sales: { name: "सेल्स", sub: "सोसाइटी और बिज़नेस से पार्टनरशिप", mods: [
+    { id: "s1", t: "सेल्स ट्रेनिंग: सोसाइटी और बिज़नेस", v: V("sales"), k: ["फ़ैसला लेने वाले से मिलें", "30 सेकंड की पिच + सैंपल शर्ट", "सोचेंगे? अगली मीटिंग की तारीख वहीं तय करें"],
+      q: [["सोसाइटी में किससे मिलना चाहिए?", ["गार्ड", "सेक्रेटरी या कमेटी", "कोई भी रेज़िडेंट"], 1, "फ़ैसला लेने वाले से मिलें: सेक्रेटरी, चेयरमैन या कमेटी।"],
+          ["सोसाइटी को हमारा ऑफ़र किसमें नहीं है?", ["हर फ़्लैट को पहली 5 शर्ट फ़्री", "गार्ड की यूनिफ़ॉर्म फ़्री", "सोसाइटी को हर महीने कमीशन"], 2, "ऑफ़र: कोई खर्च नहीं, 5 शर्ट फ़्री, गार्ड यूनिफ़ॉर्म फ़्री, तय पिकअप दिन। कमीशन नहीं।"],
+          ["बिज़नेस बल्क रेट माँगे तो?", ["तुरंत 20% छूट बोलें", "एडमिन से कन्फ़र्म करके ही बताएँ", "मना कर दें"], 1, "कोई भी रेट या डिस्काउंट एडमिन से कन्फ़र्म करके ही।"],
+          ["'हमारे पास पहले से प्रेसवाला है' पर सही जवाब?", ["वह खराब काम करता है", "एक बार ट्राय कीजिए, पहली 5 शर्ट फ़्री", "चलिए फिर कभी"], 1, "किसी की बुराई नहीं, फ़्री ट्रायल ऑफ़र करें।"],
+          ["'सोचकर बताएँगे' पर क्या करें?", ["अगली मीटिंग की तारीख-समय तय करें", "नंबर देकर चले जाएँ", "बार-बार कॉल करें"], 0, "बिना तारीख के कभी वापस न आएँ।"],
+          ["स्टॉल लगाने से पहले क्या ज़रूरी है?", ["सोसाइटी की इजाज़त", "पुलिस परमिशन", "कुछ नहीं"], 0, "बिना इजाज़त पर्चे या स्टॉल नहीं।"]] },
+    { id: "s2", t: "प्रैक्टिस: सेक्रेटरी से मीटिंग", practice: "secretary", k: ["AI कोच सोसाइटी सेक्रेटरी बनेगी", "पिच दीजिए, आपत्तियाँ संभालिए", "आख़िर में स्कोर और फ़ीडबैक"] },
+    { id: "s3", t: "प्रैक्टिस: सैलून मालिक (बिज़नेस)", practice: "salon", k: ["बिज़नेस बल्क ऑर्डर की बातचीत", "रेट का वादा न करें", "तय पिकअप दिन और बिलिंग समझाएँ"] } ] },
+  delivery: { name: "डिलीवरी पार्टनर", sub: "पिकअप, डिलीवरी और पेमेंट", mods: [
+    { id: "d1", t: "ऐप गाइड: डिलीवरी पार्टनर", v: V("delivery_app"), k: ["Pickups टैब, Call, Map (exact pin)", "Picked up · count items → Save → WhatsApp", "Delivered → UPI / Cash / Plan / Not paid yet"],
+      q: [["UPI कब चुनें?", ["ग्राहक कहे 'भेज दिया'", "ग्राहक के फ़ोन पर Payment successful दिखे", "हमेशा"], 1, "सक्सेस देखकर ही UPI चुनें।"],
+          ["गिनती के बाद Save करने पर अगला कदम?", ["Send WhatsApp update", "ऐप बंद करें", "एडमिन को कॉल"], 0, "हर स्टेप के बाद ग्राहक को WhatsApp अपडेट।"],
+          ["आज का कैश कब देना है?", ["हफ़्ते के अंत में", "शाम को एडमिन को", "अपने पास रखें"], 1, "कैश का हिसाब रोज़ शाम एडमिन को।"]] },
+    { id: "d2", t: "ट्रेनिंग: कपड़े सुरक्षित पिकअप-डिलीवरी", v: V("pickup"), k: ["ग्राहक के सामने ज़ोर से गिनती", "जेब और नुकसान चेक, नोट में लिखें", "एक ग्राहक, एक बैग, एक टैग · बैग ज़मीन पर नहीं"],
+      q: [["जेब में ₹500 मिले तो?", ["एडमिन को दें", "तुरंत ग्राहक को लौटाएँ", "बैग में रख दें"], 1, "पैसा, चाबी, पेन: तुरंत ग्राहक को।"],
+          ["कपड़े पर दाग दिखे तो?", ["चुपचाप ले जाएँ", "ग्राहक को उसी समय दिखाएँ और ऐप नोट में लिखें", "पिकअप मना करें"], 1, "दाग, फटा, टूटा बटन: ग्राहक को दिखाएँ, नोट करें।"],
+          ["दो ग्राहकों के कपड़े एक बैग में?", ["जगह कम हो तो चलेगा", "कभी नहीं", "अगर एक ही सोसाइटी हो"], 1, "एक ग्राहक, एक बैग, एक टैग।"],
+          ["सिल्क साड़ी और लहंगा कैसे रखें?", ["मोड़कर नीचे", "हल्के से लपेटकर सबसे ऊपर", "बाकी कपड़ों के साथ"], 1, "खास कपड़े अलग, लपेटकर, ऊपर।"],
+          ["ग्राहक शिकायत करे तो?", ["बहस करें", "माफ़ी माँगें, नोट करें, एडमिन को बताएँ", "फ़ोन काट दें"], 1, "बहस नहीं; अगले दिन मुफ़्त दोबारा प्रेस।"]] },
+    { id: "d3", t: "प्रैक्टिस: नाराज़ ग्राहक दरवाज़े पर", practice: "angry", k: ["AI कोच नाराज़ ग्राहक बनेगी", "शांत रहें, माफ़ी, समाधान", "स्कोर और फ़ीडबैक"] } ] },
+  presser: { name: "प्रेसर", sub: "हर कपड़े की क्वालिटी प्रेस", mods: [
+    { id: "p1", t: "ऐप गाइड: प्रेसर", v: V("presser_app"), k: ["To press → Start pressing", "Pressing → Packed & sealed + सील नंबर", "₹6.50 हर पीस"],
+      q: [["Packed & sealed में क्या डालना है?", ["ग्राहक का फ़ोन", "सील टैग का नंबर", "अपना नाम"], 1, "सील नंबर, जो ग्राहक डिलीवरी पर मिलाएगा।"],
+          ["Start pressing से पहले?", ["टैग की ID ऐप से मिलाएँ और पीस गिनें", "सीधे प्रेस करें", "डिलीवरी पार्टनर को बुलाएँ"], 0, "ID मिलाएँ, पीस गिनें।"]] },
+    { id: "p2", t: "ट्रेनिंग: क्वालिटी प्रेस SOP", v: V("press"), k: ["तापमान: 1 डॉट सिंथेटिक, 2 डॉट सिल्क-ऊन, 3 डॉट कॉटन-लिनन", "शर्ट: कॉलर → कफ़ → बाँह → कंधे → पीठ → आगे", "दाग वाला कपड़ा प्रेस नहीं, एडमिन को फ़ोटो"],
+      q: [["कॉटन शर्ट के लिए प्रेस?", ["1 डॉट", "2 डॉट", "3 डॉट (~200°C)"], 2, "कॉटन, लिनन, डेनिम: 3 डॉट।"],
+          ["सिल्क साड़ी कैसे?", ["तेज़ गरम, पानी छिड़ककर", "कम गरम, ऊपर सूती कपड़ा, पानी नहीं", "सिर्फ़ स्टीम, सीधा"], 1, "सिल्क: कम गरम, प्रेस क्लॉथ, पानी नहीं।"],
+          ["शर्ट में सबसे पहले?", ["आगे का हिस्सा", "कॉलर", "बाँह"], 1, "क्रम कॉलर से शुरू होता है।"],
+          ["प्रिंट वाली टी-शर्ट?", ["प्रिंट पर सीधा प्रेस", "उल्टा करके प्रेस", "प्रेस नहीं"], 1, "उल्टा करके; प्रिंट पर सीधे कभी नहीं।"],
+          ["दाग वाला कपड़ा?", ["प्रेस कर दें", "प्रेस न करें, एडमिन को फ़ोटो भेजें", "धो दें"], 1, "गर्मी से दाग पक्का हो जाता है।"],
+          ["पैक करने से पहले?", ["2-3 मिनट ठंडा होने दें", "गरम ही पैक करें", "पानी छिड़कें"], 0, "ठंडा होने से क्रीज़ टिकती है।"]] },
+    { id: "p3", t: "कोच से पूछें: कपड़े और तापमान", practice: "ask", k: ["कोई भी कपड़ा या दाग का सवाल", "जैसे: 'रेयॉन कुर्ता कैसे प्रेस करें?'"] } ] },
+  admin: { name: "एडमिन", sub: "ऑर्डर, स्टाफ़, प्लान और पेमेंट", mods: [
+    { id: "a1", t: "ऐप गाइड: एडमिन पोर्टल", v: V("admin"), k: ["New bookings → Confirm & assign → WhatsApp", "Plans: पैसा मिलने पर activate", "Staff: Add staff, काम छोड़ा तो Removed"],
+      q: [["प्लान कब ऐक्टिवेट करें?", ["बुकिंग होते ही", "पेमेंट मिलने के बाद", "महीने के अंत में"], 1, "पैसा मिलने पर Payment received · activate।"],
+          ["कोई स्टाफ़ काम छोड़ दे तो?", ["PIN वैसे ही रहने दें", "Access में Removed चुनें", "ऐप डिलीट करें"], 1, "Removed से लॉग इन तुरंत बंद।"],
+          ["प्रेसर की पे?", ["₹6.50 हर पीस", "₹40 हर ऑर्डर", "₹350 रोज़"], 0, "प्रेसर ₹6.50/पीस, डिलीवरी ₹40/ऑर्डर।"],
+          ["शिकायत कब सुलझाएँ?", ["उसी दिन", "हफ़्ते में एक बार", "ग्राहक दोबारा कहे तब"], 0, "शिकायत उसी दिन।"]] },
+    { id: "a2", t: "प्रैक्टिस: WhatsApp पर देरी की शिकायत", practice: "late", k: ["AI कोच ग्राहक बनेगी जिसका ऑर्डर लेट है", "माफ़ी, कारण, नया समय, छोटा मुआवज़ा एडमिन तय करे", "स्कोर और फ़ीडबैक"] } ] },
+};
+const PRACTICE = {
+  secretary: { title: "सोसाइटी सेक्रेटरी से मीटिंग", sub: "आप क्लॉथकेयर सेल्स हैं। अपनी पिच से शुरू करें।", start: "(सेक्रेटरी दरवाज़ा खोलते हैं) हाँ, बोलिए? मैं थोड़ा जल्दी में हूँ।",
+    who: "मि. देशपांडे, लावा की 120 फ़्लैट वाली सोसाइटी के सेक्रेटरी। व्यस्त, शक करने वाले, पहले भी सेल्स वाले आकर परेशान कर चुके हैं। चिंता: सुरक्षा (अनजान लोग), कपड़े खराब होना, दाम, कमेटी की मंज़ूरी। अच्छी पिच और सही जवाब मिलें तो धीरे-धीरे मान जाते हैं और शनिवार को स्टॉल की इजाज़त देते हैं।" },
+  salon: { title: "सैलून मालिक से बल्क डील", sub: "रोज़ 40 तौलिए और 10 एप्रन। अपनी पिच से शुरू करें।", start: "नमस्ते। हमारे यहाँ रोज़ तौलिए और एप्रन लगते हैं। आप क्या करते हो?",
+    who: "प्रिया जी, दाभा में एक सैलून की मालिक। रोज़ लगभग 40 तौलिए और 10 एप्रन प्रेस करवाने होते हैं। चाहती हैं: तय समय, कम रेट, महीने का बिल। बार-बार डिस्काउंट माँगती हैं; अगर सेल्सपर्सन अपनी मर्ज़ी से रेट का वादा करे तो वह गलती है।" },
+  angry: { title: "नाराज़ ग्राहक, डिलीवरी पर", sub: "आप डिलीवरी पार्टनर हैं। शांति से जवाब दें।", start: "यह क्या है? मेरी सफ़ेद शर्ट के कॉलर पर सिलवट है, और एक पैंट कम लग रही है!",
+    who: "सुनीता जी, ग्राहक। डिलीवरी पर नाराज़: एक शर्ट का कॉलर ठीक से प्रेस नहीं हुआ और उन्हें लगता है एक पैंट कम है (असल में गिनती स्लिप में 4 पैंट हैं और 4 ही हैं)। अगर पार्टनर शांत रहे, माफ़ी माँगे, सील और गिनती साथ में मिलाए, और शर्ट का मुफ़्त दोबारा प्रेस ऑफ़र करे, तो शांत हो जाती हैं। बहस हो तो और नाराज़।" },
+  late: { title: "WhatsApp पर देरी की शिकायत", sub: "आप एडमिन हैं। ग्राहक को WhatsApp पर जवाब दें।", start: "कल शाम डिलीवरी होनी थी, अभी तक कपड़े नहीं आए! आज ऑफ़िस में क्या पहनूँ?",
+    who: "अमित जी, ग्राहक। उनका ऑर्डर 24 घंटे में नहीं पहुँचा (हब पर एक प्रेसर छुट्टी पर था)। उन्हें चाहिए: माफ़ी, साफ़ कारण, पक्का नया समय। अच्छा जवाब मिले तो मान जाते हैं। बहाने या झूठा समय दिया जाए तो नाराज़ होकर रिव्यू लिखने की धमकी देते हैं।" },
+  ask: { title: "कोच से कुछ भी पूछिए", sub: "कीमतें, प्लान, SOP, ऐप, ग्राहक से बात: हिंदी या English में पूछें।", start: "" },
+};
+
+let me = store.get("cc_acad", { name: "", role: "", done: {}, prac: {} });
+let role = me.role || "", cur = null;
+const allMods = r => [...BASICS, ...(ROLES[r]?.mods || [])];
+const pct = r => { const m = allMods(r); return m.length ? Math.round(m.filter(x => me.done[x.id]).length / m.length * 100) : 0; };
+const save = () => { store.set("cc_acad", me); sync(); };
+
+// ---------- roles + course ----------
+function drawRoles() {
+  $("roles").innerHTML = Object.entries(ROLES).map(([k, r]) => `<button class="role" data-r="${k}" aria-pressed="${role === k}"><b>${r.name}</b><span class="mut">${r.sub}</span><span class="mut" style="font-size:14px">${allMods(k).length} मॉड्यूल · ${pct(k)}% पूरा</span><span class="bar"><i style="width:${pct(k)}%"></i></span></button>`).join("");
+  $("roles").querySelectorAll(".role").forEach(b => b.onclick = () => pickRole(b.dataset.r));
+}
+function pickRole(r) { role = r; me.role = r; $("trole").value = r; save(); drawRoles(); openCourse(); greet(); $("course").scrollIntoView({ behavior: "smooth", block: "start" }); }
+function openCourse() {
+  if (!role) { $("course").hidden = true; return; }
+  $("course").hidden = false;
+  const mods = allMods(role);
+  $("ctitle").textContent = ROLES[role].name + " ट्रेनिंग";
+  $("cprog").textContent = pct(role) + "% पूरा";
+  if (!cur || !mods.find(m => m.id === cur)) cur = (mods.find(m => !me.done[m.id]) || mods[0]).id;
+  $("mods").innerHTML = mods.map((m, i) => `<button class="mod ${me.done[m.id] ? "done" : ""}" data-m="${m.id}" aria-current="${m.id === cur}"><span class="n">${me.done[m.id] ? "✓" : i + 1}</span><span><span class="t">${esc(m.t)}</span><br><span class="mut" style="font-size:14px">${m.v ? "वीडियो + क्विज़" : "AI प्रैक्टिस"}${me.done[m.id]?.score != null ? " · स्कोर " + me.done[m.id].score + "%" : ""}</span></span></button>`).join("")
+    + (pct(role) === 100 ? `<button class="mod" data-m="cert"><span class="n">★</span><span class="t">सर्टिफ़िकेट देखें</span></button>` : "");
+  $("mods").querySelectorAll(".mod").forEach(b => b.onclick = () => { cur = b.dataset.m; openCourse(); if (innerWidth < 820) $("panel").scrollIntoView({ behavior: "smooth" }); });
+  drawPanel();
+}
+function drawPanel() {
+  const p = $("panel");
+  if (cur === "cert") return drawCert(p);
+  const m = allMods(role).find(x => x.id === cur);
+  const keys = `<ul class="keys">${m.k.map(k => `<li>${esc(k)}</li>`).join("")}</ul>`;
+  if (m.practice) {
+    p.innerHTML = `<h3>${esc(m.t)}</h3>${keys}<button class="btn" id="goPrac" style="margin-top:14px">AI कोच के साथ शुरू करें</button>${me.done[m.id] ? `<p class="mut">पूरा · स्कोर ${me.done[m.id].score}%</p>` : ""}`;
+    $("goPrac").onclick = () => { if (!window.claude?.use) { window.open(COACH_URL, "_blank", "noopener"); return; } location.hash = "coach"; startMode(m.practice, m.id); };
+    return;
+  }
+  p.innerHTML = `<h3>${esc(m.t)}</h3><video class="vid" src="${m.v}" controls playsinline preload="metadata"></video>${keys}<div id="quiz"></div>`;
+  let ans = {};
+  const drawQ = () => {
+    $("quiz").innerHTML = `<div class="q"><h3 style="font-size:19px">छोटा क्विज़</h3><p class="mut" style="font-weight:400">वीडियो देखने के बाद जवाब दें। 80% या ज़्यादा पर मॉड्यूल पूरा।</p></div>` +
+      m.q.map(([qq, os, right, why], qi) => `<div class="q"><p>${qi + 1}. ${esc(qq)}</p><div class="opts">${os.map((o, oi) => `<button class="opt ${ans[qi] != null ? (oi === right ? "right" : ans[qi] === oi ? "wrong" : "") : ""}" data-q="${qi}" data-o="${oi}" ${ans[qi] != null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>${ans[qi] != null ? `<div class="why">${ans[qi] === right ? "✅ सही!" : "❌ सही जवाब ऊपर हरे रंग में।"} ${esc(why)}</div>` : ""}</div>`).join("") +
+      `<div id="qres" style="margin-top:14px"></div>`;
+    $("quiz").querySelectorAll(".opt").forEach(b => b.onclick = () => { ans[b.dataset.q] = +b.dataset.o; drawQ(); });
+    if (Object.keys(ans).length === m.q.length) {
+      const sc = Math.round(m.q.filter((q, i) => ans[i] === q[2]).length / m.q.length * 100);
+      const pass = sc >= 80;
+      $("qres").innerHTML = `<div class="panel" style="background:var(--bg)"><b style="font:800 28px Poppins;color:${pass ? "var(--green)" : "var(--coral)"}">${sc}%</b> <span>${pass ? "शाबाश! मॉड्यूल पूरा।" : "थोड़ा और। वीडियो दोबारा देखें और फिर कोशिश करें।"}</span><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn l" id="retry">दोबारा क्विज़</button>${pass ? `<button class="btn" id="next">अगला मॉड्यूल</button>` : ""}</div></div>`;
+      if (pass && (!me.done[m.id] || me.done[m.id].score < sc)) { me.done[m.id] = { score: sc, at: Date.now() }; save(); drawRoles(); greet(); $("cprog").textContent = pct(role) + "% पूरा"; const mb = $("mods").querySelector(`[data-m="${m.id}"]`); if (mb) { mb.classList.add("done"); mb.querySelector(".n").textContent = "✓"; } }
+      $("retry").onclick = () => { ans = {}; drawQ(); };
+      if (pass) $("next").onclick = () => { const ms = allMods(role); const i = ms.findIndex(x => x.id === m.id); cur = ms[i + 1]?.id || (pct(role) === 100 ? "cert" : ms[0].id); openCourse(); };
+    }
+  };
+  drawQ();
+}
+function drawCert(p) {
+  const ms = allMods(role), sc = ms.map(m => me.done[m.id]?.score).filter(x => x != null);
+  const avg = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : 0;
+  const d = new Date(Math.max(...ms.map(m => me.done[m.id]?.at || 0)));
+  p.innerHTML = `<div class="cert"><svg width="56" height="56" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2346d8"/><path d="M20 9a3 3 0 0 1 3 3c0 1.6-1.4 2.3-3 3.2V17L8 27h24L20 17" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <p class="mut" style="margin:8px 0 0">Clothcare Academy · प्रमाण पत्र</p><h3 style="margin:6px 0"></h3><p>ने <b>${ROLES[role].name}</b> ट्रेनिंग सफलतापूर्वक पूरी की।</p><p style="font:800 34px Poppins;color:var(--green);margin:4px 0">${avg}%</p><p class="mut">औसत स्कोर · ${d.toLocaleDateString("hi-IN", { day: "numeric", month: "long", year: "numeric" })}</p><p class="mut" style="font-size:14px">स्क्रीनशॉट लेकर एडमिन को भेजें।</p></div>`;
+  p.querySelector("h3").textContent = me.name || "ट्रेनी";
+}
+function greet() {
+  const n = me.name ? me.name.split(" ")[0] + " जी" : "";
+  $("greet").textContent = !role ? `${n ? "नमस्ते " + n + "! " : ""}अपना नाम और रोल चुनिए, मैं आपकी ट्रेनिंग शुरू करती हूँ।` :
+    pct(role) === 100 ? `बधाई ${n}! आपकी ${ROLES[role].name} ट्रेनिंग पूरी हुई। सर्टिफ़िकेट नीचे है।` :
+    `${n ? n + ", " : ""}आपकी ${ROLES[role].name} ट्रेनिंग ${pct(role)}% पूरी है। नीचे अगला मॉड्यूल खुला है।`;
+}
+
+// ---------- AI coach ----------
+let sample = null, tts = null, mode = "ask", modeMod = null, hist = [];
+function drawModes() {
+  const list = [["ask", "कोच से कुछ भी पूछिए", "सवाल-जवाब"], ["secretary", PRACTICE.secretary.title, "सेल्स"], ["salon", PRACTICE.salon.title, "सेल्स"], ["angry", PRACTICE.angry.title, "डिलीवरी"], ["late", PRACTICE.late.title, "एडमिन"]];
+  $("modes").innerHTML = list.map(([k, t, tag]) => `<button class="mod" data-k="${k}" aria-current="${mode === k}"><span class="n">${k === "ask" ? "?" : "▶"}</span><span><span class="t">${esc(t)}</span><br><span class="pill">${tag}</span>${me.prac[k] != null ? ` <span class="pill ok">बेस्ट ${me.prac[k]}%</span>` : ""}</span></button>`).join("");
+  $("modes").querySelectorAll(".mod").forEach(b => b.onclick = () => startMode(b.dataset.k, null));
+}
+function startMode(k, modId) {
+  mode = k; modeMod = modId; hist = []; $("fbOut").innerHTML = "";
+  const P = PRACTICE[k];
+  $("chatTitle").textContent = P.title; $("chatSub").textContent = P.sub;
+  $("fbBtn").hidden = k === "ask";
+  $("chat").innerHTML = "";
+  if (P.start) { hist.push({ role: "assistant", content: P.start }); addMsg("ai", P.start, roleName(k)); }
+  else addMsg("ai", `नमस्ते${me.name ? " " + me.name.split(" ")[0] + " जी" : ""}! मैं Clothcare कोच हूँ। कीमत, प्लान, SOP, ऐप या ग्राहक से बात, कुछ भी पूछिए।`, "कोच");
+  drawModes();
+}
+const roleName = k => ({ secretary: "सेक्रेटरी", salon: "सैलून मालिक", angry: "ग्राहक", late: "ग्राहक (WhatsApp)" })[k] || "कोच";
+function addMsg(who, text, name) {
+  const d = document.createElement("div"); d.className = "msg " + who;
+  const w = document.createElement("span"); w.className = "who"; w.textContent = name || (who === "me" ? (me.name || "आप") : "कोच");
+  const t = document.createElement("span"); t.textContent = text; d.append(w, t);
+  if (who === "ai" && tts) { const b = document.createElement("button"); b.textContent = "🔊 सुनें"; b.onclick = () => tts.speak(t.textContent.slice(0, 1900), { language: "hi" }).catch(() => {}); d.append(document.createElement("br"), b); }
+  $("chat").append(d); $("chat").scrollTop = $("chat").scrollHeight; return t;
+}
+function sysPrompt() {
+  const base = `You are the Clothcare virtual coach, training new staff of Clothcare (doorstep ironing, Nagpur). Facts (only source of truth; never invent prices, discounts, policies or promises not listed; if unsure say "यह एडमिन से कन्फ़र्म करें"):\n${KB}\n`;
+  if (mode === "ask") return base + `Answer the trainee's question. Reply in the trainee's language (default simple Hindi in Devanagari, English words for app buttons). Keep it short and practical: 2-6 short lines or steps. Trainee name: ${me.name || "unknown"}, role: ${ROLES[role]?.name || "unknown"}.`;
+  const P = PRACTICE[mode];
+  return base + `ROLE-PLAY. You play this character, not the coach: ${P.who}\nStay in character. Reply as the character only, in natural spoken Hindi (Devanagari), 1-3 short sentences, realistic and a little challenging. Raise one concern at a time. Never break character or give coaching unless the trainee types "feedback".`;
+}
+async function send(text) {
+  if (!sample) return;
+  addMsg("me", text); hist.push({ role: "user", content: text });
+  const out = addMsg("ai", "…", roleName(mode)); $("askBtn").disabled = true;
+  try {
+    const msgs = [{ role: "user", content: sysPrompt() + "\n\nThe conversation follows. Reply to the last message." }, { role: "assistant", content: "ठीक है।" }, ...hist];
+    const r = await sample(msgs, { cache: false, onText: ({ text }) => { out.textContent = text; $("chat").scrollTop = $("chat").scrollHeight; } });
+    out.textContent = r.text; hist.push({ role: "assistant", content: r.text });
+    if (me.name || role) { me.prac.used = (me.prac.used || 0) + 1; save(); }
+  } catch (e) { out.textContent = e.code === "rate_limited" ? "थोड़ी देर बाद कोशिश करें।" : "अभी जवाब नहीं मिल सका।"; hist.pop(); }
+  $("askBtn").disabled = false;
+}
+async function feedback() {
+  if (!sample || hist.filter(h => h.role === "user").length < 2) { $("fbOut").innerHTML = `<p class="mut">पहले कम से कम 2-3 जवाब दीजिए।</p>`; return; }
+  $("fbOut").innerHTML = `<p class="mut">कोच आपकी बातचीत देख रही है…</p>`;
+  const conv = hist.map(h => (h.role === "user" ? "TRAINEE: " : "CHARACTER: ") + h.content).join("\n");
+  try {
+    const j = await sample.json(`You are the Clothcare coach. Facts:\n${KB}\n\nScenario: ${PRACTICE[mode].who}\n\nConversation:\n${conv}\n\nEvaluate the TRAINEE against Clothcare SOP. Return JSON {"score":0-100,"politeness":0-10,"sop":0-10,"result":0-10,"good":[2-3 short Hindi points],"improve":[2-3 short Hindi points],"betterLine":"one better line the trainee could have said, in Hindi"}. Penalise invented prices/discounts or promises, arguing, criticising competitors.`, { cache: false });
+    const s = Math.max(0, Math.min(100, Math.round(+j.score || 0)));
+    $("fbOut").innerHTML = `<div class="panel" style="margin-top:12px;background:var(--bg)"><div class="score"><div><b>${s}%</b>कुल स्कोर</div><div><b>${+j.politeness || 0}/10</b>व्यवहार</div><div><b>${+j.sop || 0}/10</b>SOP</div><div><b>${+j.result || 0}/10</b>नतीजा</div></div><h3 style="font-size:17px;margin-top:12px">अच्छा किया</h3><ul class="keys" id="fg"></ul><h3 style="font-size:17px;margin-top:8px">सुधारें</h3><ul class="keys" id="fi"></ul><p><b>बेहतर लाइन:</b> <span id="fl"></span></p></div>`;
+    (j.good || []).slice(0, 3).forEach(t => { const li = document.createElement("li"); li.textContent = t; $("fg").append(li); });
+    (j.improve || []).slice(0, 3).forEach(t => { const li = document.createElement("li"); li.textContent = t; $("fi").append(li); });
+    $("fl").textContent = j.betterLine || "";
+    me.prac[mode] = Math.max(me.prac[mode] || 0, s);
+    if (modeMod && s >= 70) me.done[modeMod] = { score: s, at: Date.now() };
+    save(); drawModes(); drawRoles();
+  } catch { $("fbOut").innerHTML = `<p class="mut">फ़ीडबैक अभी नहीं मिल सका। थोड़ी देर बाद कोशिश करें।</p>`; }
+}
+$("askForm").addEventListener("submit", e => { e.preventDefault(); const t = $("askIn").value.trim(); if (!t || !sample) return; $("askIn").value = ""; send(t); });
+$("askIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("askForm").requestSubmit(); } });
+$("fbBtn").onclick = feedback; $("resetBtn").onclick = () => startMode(mode, modeMod);
+
+// ---------- team progress (db) ----------
+let db = null, uid = null, isAdmin = false;
+async function sync() {
+  if (!db || !uid || !me.name) return;
+  try { await db.doc("progress/" + uid).set({ name: me.name.slice(0, 60), role: me.role, done: me.done, prac: me.prac, updated: Date.now() }); } catch {}
+}
+function drawTeam(rows) {
+  $("teamRows").innerHTML = rows.length ? rows.map(r => { const ms = allMods(r.role || ""); const n = ms.filter(m => r.done?.[m.id]).length; const sc = Object.values(r.done || {}).map(x => x.score).filter(x => x != null);
+    const pr = Object.entries(r.prac || {}).filter(([k]) => k !== "used").map(([, v]) => v);
+    return `<tr><td>${esc(r.name)}</td><td>${esc(ROLES[r.role]?.name || "-")}</td><td>${n}/${ms.length}</td><td>${sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) + "%" : "-"}</td><td>${pr.length ? Math.max(...pr) + "%" : "-"}</td><td>${r.updated ? esc(new Date(r.updated).toLocaleDateString("hi-IN")) : "-"}</td></tr>`; }).join("")
+    : `<tr><td colspan="6" class="mut">अभी कोई प्रोग्रेस नहीं आई।</td></tr>`;
+}
+
+// ---------- routing + boot ----------
+function route() {
+  let h = location.hash.slice(1) || "home";
+  if (ROLES[h]) { if (role !== h) pickRole(h); h = "home"; }
+  ["home", "coach", "team"].forEach(v => { $("v-" + v).hidden = v !== h; });
+  $("v-home-hero").hidden = h !== "home";
+  document.querySelectorAll("header nav a").forEach(a => a.setAttribute("aria-current", a.getAttribute("href") === "#" + h ? "page" : "false"));
+}
+addEventListener("hashchange", route);
+try { const su = JSON.parse(localStorage.getItem("cc_staff_name") || localStorage.getItem("cc_user") || "null"); const map = { Admin: "admin", Delivery: "delivery", Presser: "presser" };
+  if (su?.name && !me.name) me.name = su.name;
+  const sr = map[su?.role] || (ROLES[su?.role] ? su.role : ""); if (sr && !role && !ROLES[location.hash.slice(1)]) { role = sr; me.role = role; }
+  store.set("cc_acad", me); } catch {}
+$("tname").value = me.name; $("trole").value = role;
+$("tname").addEventListener("change", () => { me.name = $("tname").value.trim(); save(); greet(); });
+$("trole").addEventListener("change", () => { if ($("trole").value) pickRole($("trole").value); });
+drawRoles(); openCourse(); greet(); drawModes(); startMode("ask", null); route();
+$("teamNote").textContent = "मालिक या एडमिन ही सबकी प्रोग्रेस देख सकते हैं।"; drawTeam([]);
+
+(async () => {
+  const c = window.claude;
+  if (!c?.use) {
+    $("aiState").textContent = "AI कोच यहाँ उपलब्ध नहीं"; $("aiNote").hidden = false; $("askBtn").disabled = true;
+    const nav = document.querySelectorAll("header nav a");
+    nav[1].href = COACH_URL; nav[1].target = "_blank"; nav[1].rel = "noopener"; nav[1].textContent = "AI कोच ↗"; nav[2].hidden = true;
+    $("aiNote").innerHTML = 'AI कोच (सवाल-जवाब और रोल-प्ले) Claude अकाउंट से चलती है: <a href="' + COACH_URL + '" target="_blank" rel="noopener">AI कोच खोलें ↗</a>. वीडियो, क्विज़ और सर्टिफ़िकेट यहीं चलते हैं।';
+    return;
+  }
+  const [s, t, d, u] = await Promise.all(["sample", "tts", "db", "user"].map(n => c.use(n).catch(() => null)));
+  sample = s; tts = t; db = d;
+  if (sample) { $("aiState").textContent = "AI कोच तैयार है"; } else { $("aiState").textContent = "AI कोच उपलब्ध नहीं"; $("aiNote").hidden = false; $("askBtn").disabled = true; }
+  if (u) { try { uid = await u.id(); isAdmin = !!(await u.canEdit()); } catch {} }
+  if (db && uid) {
+    sync();
+    if (isAdmin) {
+      let first = true; const timer = setTimeout(() => { if (first) $("teamNote").textContent = "प्रोग्रेस लोड नहीं हो सकी।"; }, 10000);
+      try { db.collection("progress").onSnapshot(q => { first = false; clearTimeout(timer); drawTeam(q.docs.map(x => x.data()).sort((a, b) => (b.updated || 0) - (a.updated || 0))); }, () => { $("teamNote").textContent = "प्रोग्रेस लोड नहीं हो सकी।"; }); } catch {}
+    } else $("teamNote").textContent = "सिर्फ़ मालिक और एडमिन सबकी प्रोग्रेस देख सकते हैं।";
+  }
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#askIn').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
