@@ -52,16 +52,69 @@ function loginView() {
   });
 }
 
+// ---------- AUTO ASSIGN (same rules as AutoAssign.gs) ----------
+// Next person = least work for that pickup day, then least work in the last 7 days, then list order.
+// Riders are compared by orders, pressers by pieces, because that is how each is paid.
+const pcsOf = o => Number(o.pieces) || Number((String(o.piecesApprox || "").match(/\d+/) || [])[0]) || 10;
+const idDay = o => { const m = String(o.id).match(/^CC-(\d\d)(\d\d)(\d\d)/); return m ? Date.UTC(2000 + +m[1], m[2] - 1, +m[3]) / 864e5 : 0; };
+function nextPerson(role, o, orders, staff, exclude) {
+  const field = role === "Presser" ? "presser" : "deliveryBy";
+  const names = staff.filter(s => s.active && s.role === role && s.name !== exclude).map(s => s.name);
+  if (!names.length) return "";
+  const live = orders.filter(x => x.id !== o.id && x.status !== "Cancelled" && x[field]);
+  // Same customer, same day and slot: keep one rider for both orders.
+  if (role === "Delivery" && o.phone) { const same = live.find(x => String(x.phone) === String(o.phone) && x.date === o.date && x.slot === o.slot && names.includes(x[field])); if (same) return same[field]; }
+  const work = (n, ok) => live.filter(x => x[field] === n && ok(x)).reduce((t, x) => t + (role === "Presser" ? pcsOf(x) : 1), 0);
+  const day = idDay(o);
+  return names.map((n, i) => [work(n, x => x.date === o.date), work(n, x => Math.abs(day - idDay(x)) <= 7), i, n])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])[0][3];
+}
+// What this order still needs. Returns null when nothing has to change.
+function autoPlan(o, orders, staff) {
+  const working = n => !!n && staff.some(s => s.active && s.name === n);
+  const beforePickup = o.status === "New booking" || o.status === "Pickup scheduled";
+  const beforePress = beforePickup || o.status === "Picked up";
+  const beforeDrop = beforePress || o.status === "Pressing" || o.status === "Ready for delivery";
+  if (!beforeDrop) return null;
+  const w = { pickupBy: o.pickupBy || "", presser: o.presser || "", deliveryBy: o.deliveryBy || "" };
+  if (beforePickup && !working(w.pickupBy)) w.pickupBy = working(w.deliveryBy) ? w.deliveryBy : nextPerson("Delivery", o, orders, staff) || w.pickupBy;
+  if (!working(w.deliveryBy)) w.deliveryBy = working(w.pickupBy) ? w.pickupBy : nextPerson("Delivery", o, orders, staff) || w.deliveryBy;
+  if (beforePress && !working(w.presser)) w.presser = nextPerson("Presser", o, orders, staff) || w.presser;
+  const confirm = o.status === "New booking" && working(w.pickupBy);
+  return confirm || w.pickupBy !== (o.pickupBy || "") || w.presser !== (o.presser || "") || w.deliveryBy !== (o.deliveryBy || "") ? { ...w, confirm } : null;
+}
+const editData = (o, w) => ({ status: o.status, pickupBy: o.pickupBy || "", deliveryBy: o.deliveryBy || "", presser: o.presser || "", seal: o.seal ?? "", pieces: o.pieces ?? "", amount: o.amount ?? "", paidBy: o.paidBy || "", note: o.note || "", ...w });
+const putOrder = n => { const i = S.orders.findIndex(x => x.id === n.id); if (i >= 0) S.orders[i] = { ...S.orders[i], ...n }; };
+async function autoAssign() {
+  if (S.user?.role !== "Admin" || S.busy || !S.staff.length) return;
+  S.busy = true; let done = 0, failed = "";
+  try {
+    for (const id of S.orders.map(o => o.id)) {
+      if ($("dlg").open || !S.user) break; // never change orders under an open form
+      let o = S.orders.find(x => x.id === id), w = o && autoPlan(o, S.orders, S.staff);
+      if (!w) continue;
+      const { confirm, ...who } = w;
+      try {
+        if (confirm) { o = { ...o, ...(await call("update", { id, step: "confirm", data: { pickupBy: who.pickupBy, deliveryBy: who.deliveryBy } })).order }; putOrder(o); }
+        if (["pickupBy","presser","deliveryBy"].some(k => (o[k] || "") !== who[k])) putOrder((await call("update", { id, step: "edit", data: editData(o, who) })).order);
+        done++;
+      } catch (err) { failed = err.message; if (!/order is now/i.test(failed)) break; }
+    }
+  } finally { S.busy = false; }
+  if (done) { toast(`${done} order${done > 1 ? "s" : ""} assigned automatically`); if (S.user && !$("dlg").open) draw(); }
+  else if (failed && !/order is now/i.test(failed)) toast("Could not assign: " + failed);
+}
+
 // ---------- LOAD ----------
 async function load(quiet) {
-  try { const j = await call("orders"); S.orders = j.orders; if (j.staff) S.staff = j.staff; S.loaded = true; draw(); }
+  try { const j = await call("orders"); S.orders = j.orders; if (j.staff) S.staff = j.staff; S.loaded = true; if (!S.busy) draw(); autoAssign(); }
   catch (err) { if (!quiet) toast(err.message); }
 }
 
 const TABS = {
-  Delivery: [["pick","Pickups",o=>o.status===ST.SCHEDULED],["drop","Deliveries",o=>o.status===ST.READY||o.status===ST.OUT],["due","Payment due",o=>o.status===ST.UNPAID],["earn","My earnings"]],
-  Presser: [["todo","To press",o=>o.status===ST.PICKED],["doing","Pressing",o=>o.status===ST.PRESSING],["earn","My earnings"]],
-  Admin: [["dash","Dashboard"],["new","New bookings",o=>o.status===ST.NEW],["all","All orders"],["plans","Plans"],["pay","Staff pay"],["staff","Staff"]]
+  Delivery: [["pick","Pickups",o=>o.status===ST.SCHEDULED&&mine(o,"pickupBy")],["drop","Deliveries",o=>(o.status===ST.READY||o.status===ST.OUT)&&mine(o,"deliveryBy")],["due","Payment due",o=>o.status===ST.UNPAID&&mine(o,"deliveryBy")],["earn","My earnings"]],
+  Presser: [["todo","To press",o=>o.status===ST.PICKED&&mine(o,"presser")],["doing","Pressing",o=>o.status===ST.PRESSING&&mine(o,"presser")],["earn","My earnings"]],
+  Admin: [["dash","Dashboard"],["new","Upcoming pickups",o=>o.status===ST.NEW||o.status===ST.SCHEDULED],["all","All orders"],["plans","Plans"],["pay","Staff pay"],["staff","Staff"]]
 };
 
 function render() {
@@ -74,6 +127,7 @@ function render() {
   load();
 }
 
+const mine = (o, field) => S.user.role === "Admin" || !o[field] || o[field] === S.user.name;
 function draw() {
   const tabs = TABS[S.user.role];
   $("tabs").innerHTML = tabs.map(([id,label,fn]) => `<button role="tab" aria-selected="${S.tab===id}" data-t="${id}">${label}${fn?`<i>${S.orders.filter(fn).length}</i>`:""}</button>`).join("");
@@ -93,11 +147,14 @@ function draw() {
 }
 
 // ---------- ORDER CARD ----------
+const waHref = o => `https://wa.me/91${o.phone}` + (S.user.role === "Admin" && o.status === ST.SCHEDULED ? `?text=${encodeURIComponent(`Hi ${o.name}, your Clothcare pickup is confirmed for ${fmtDate(o.date)}, ${o.slot}.\nBooking ID: ${o.id}${o.pickupBy ? `\nPickup partner: ${o.pickupBy}` : ""}\nPlease keep your clothes ready. Thank you!`)}` : "");
+// Who can still be changed on this order: [field, label, role]
+const changeable = o => [["pickupBy","Pickup partner","Delivery",[ST.NEW,ST.SCHEDULED]],["presser","Presser","Presser",[ST.NEW,ST.SCHEDULED,ST.PICKED,ST.PRESSING]],["deliveryBy","Delivery partner","Delivery",[ST.NEW,ST.SCHEDULED,ST.PICKED,ST.PRESSING,ST.READY,ST.OUT]]].filter(x => x[3].includes(o.status));
 function card(o) {
   const k = KEY[o.status] || "";
   const r = S.user.role;
   let main = "";
-  if (o.status === ST.NEW && r === "Admin") main = `<button class="btn main" data-a="confirm" data-id="${esc(o.id)}">Confirm &amp; assign</button>`;
+  if (o.status === ST.NEW && r === "Admin") main = `<p class="mut" style="margin:0;flex:1 1 100%">${S.staff.some(s => s.active && s.role === "Delivery") ? "Assigning automatically…" : "No active delivery partner. Add one in the Staff tab."}</p>`;
   if (o.status === ST.SCHEDULED && r !== "Presser") main = `<button class="btn main" data-a="pickedUp" data-id="${esc(o.id)}">Picked up · count items</button>`;
   if (o.status === ST.PICKED && r !== "Delivery") main = `<button class="btn main" data-a="startPressing" data-id="${esc(o.id)}">Start pressing</button>`;
   if (o.status === ST.PRESSING && r !== "Delivery") main = `<button class="btn g main" data-a="ready" data-id="${esc(o.id)}">Packed &amp; sealed</button>`;
@@ -114,7 +171,7 @@ function card(o) {
   const dropMaps = dropM ? (dropPin || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${dropAddr}, Nagpur`)) : "";
   const deliveryStage = [ST.READY, ST.OUT, ST.UNPAID].includes(o.status);
   return `<div class="card">
-    <div class="top"><div><h3>${esc(o.name)} <span class="mut">· ${esc(o.id)}</span></h3>
+    <div class="top"><div><h3>${esc(o.name)} </h3><div class="mut" style="white-space:nowrap;font-weight:600">${esc(o.id)}</div>
       <div class="mut">${esc(fmtDate(o.date))} · ${esc(o.slot)}${o.area?` · ${esc(o.area)}`:""}</div></div>
       <span class="chip ${k}">${esc(o.status)}</span></div>
     ${showContact && addr ? `<div style="margin-top:6px">${esc(addr)}${pin ? ` <span class="chip PAID">📍 pin shared</span>` : ""}</div>` : ""}
@@ -123,12 +180,13 @@ function card(o) {
     ${o.items ? `<div class="mut">${esc(o.items)}</div>` : ""}
     ${o.plan ? `<div style="margin-top:4px"><span class="chip PAID">${esc(o.plan)}</span></div>` : ""}
     ${o.note ? `<div class="mut">Note: ${esc(o.note)}</div>` : ""}
-    ${r === "Admin" && (o.pickupBy||o.presser||o.deliveryBy) ? `<div class="mut">Pickup: ${esc(o.pickupBy||"-")} · Presser: ${esc(o.presser||"-")} · Delivery: ${esc(o.deliveryBy||"-")}</div>` : ""}
+    ${r === "Admin" ? `<div class="team"><span>Pickup<b>${esc(o.pickupBy||"Not assigned")}</b></span><span>Presser<b>${esc(o.presser||"Not assigned")}</b></span><span>Delivery<b>${esc(o.deliveryBy||"Not assigned")}</b></span></div>` : ""}
     <div class="acts">${main}
-      ${showContact && o.phone ? `<a class="btn l s" href="tel:+91${esc(o.phone)}">Call</a><a class="btn l s" href="https://wa.me/91${esc(o.phone)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+      ${showContact && o.phone ? `<a class="btn l s" href="tel:+91${esc(o.phone)}">Call</a><a class="btn l s" href="${esc(waHref(o))}" target="_blank" rel="noopener">${r === "Admin" && o.status === ST.SCHEDULED ? "Send confirmation" : "WhatsApp"}</a>` : ""}
       ${showContact && o.address && !(deliveryStage && dropM) ? `<a class="btn l s" href="${esc(maps)}" target="_blank" rel="noopener">${pin ? "Map (exact pin)" : "Map"}</a>` : ""}
       ${showContact && dropM && (deliveryStage || r === "Admin") ? `<a class="btn l s" href="${esc(dropMaps)}" target="_blank" rel="noopener">Delivery map</a>` : ""}
       ${S.upi && Number(o.amount) > 0 && [ST.PICKED, ST.PRESSING, ST.READY, ST.OUT, ST.UNPAID].includes(o.status) && r !== "Presser" ? `<button class="btn l s" data-a="qr" data-id="${esc(o.id)}">Payment QR</button>` : ""}
+      ${r === "Admin" && changeable(o).length ? `<button class="btn l s" data-a="team" data-id="${esc(o.id)}">Change staff</button>` : ""}
       ${r === "Admin" ? `<button class="btn l s" data-a="edit" data-id="${esc(o.id)}">Edit</button>` : ""}
     </div></div>`;
 }
@@ -138,7 +196,7 @@ function bindCards(root) { root.querySelectorAll("[data-a]").forEach(b => b.addE
 function dialog(html, onSubmit) {
   $("dlgBody").innerHTML = `<form id="df" style="display:grid;gap:12px">${html}<p class="err" id="de" aria-live="polite"></p><div class="row"><button type="button" class="btn l" id="dc" style="flex:1">Cancel</button><button class="btn" id="ds" style="flex:2">Save</button></div></form>`;
   $("dc").addEventListener("click", () => $("dlg").close());
-  $("df").addEventListener("submit", async e => { e.preventDefault(); $("ds").disabled = true; $("de").textContent = ""; try { await onSubmit(); } catch (err) { $("de").textContent = err.message; $("ds").disabled = false; } });
+  $("df").addEventListener("submit", async e => { e.preventDefault(); $("ds").disabled = true; $("ds").textContent = "Saving…"; $("de").textContent = ""; try { await onSubmit(); } catch (err) { if (/order is now/i.test(err.message)) { $("dlg").close(); toast("This order was already updated. The list is refreshed."); load(true); return; } $("de").textContent = err.message; $("ds").disabled = false; $("ds").textContent = "Save"; } });
   $("dlg").showModal();
 }
 async function send(o, step, data = {}) {
@@ -153,13 +211,21 @@ async function send(o, step, data = {}) {
   } else { $("dlg").close(); toast(`${o.id}: ${j.order.status}`); }
   load(true); draw();
 }
-const staffOpts = (role, sel) => `<option value="">Not assigned</option>` + S.staff.filter(s => s.active && (s.role === role || s.role === "Admin")).map(s => `<option ${s.name===sel?"selected":""}>${esc(s.name)}</option>`).join("");
+const staffOpts = (role, sel) => `<option value="">Not assigned</option>` + S.staff.filter(s => s.active && (s.role === role || s.role === "Admin")).map(s => `<option value="${esc(s.name)}" ${s.name===sel?"selected":""}>${esc(s.name)}</option>`).join("");
 
 function action(a, o) {
   if (!o) return;
-  if (a === "confirm") return dialog(`<h2>Confirm pickup · ${esc(o.id)}</h2><p class="mut" style="margin:0">${esc(o.name)}, ${esc(fmtDate(o.date))}, ${esc(o.slot)}</p>
-    <label>Pickup partner<select id="pb">${staffOpts("Delivery")}</select></label><label>Delivery partner<select id="db">${staffOpts("Delivery")}</select></label>`,
-    () => send(o, "confirm", { pickupBy: $("pb").value, deliveryBy: $("db").value || $("pb").value }));
+  if (a === "team") {
+    const rows = changeable(o);
+    dialog(`<h2>Change staff</h2><p class="mut" style="margin:0">${esc(o.name)} · ${esc(o.id)}. Tap Remove to give the work to the next person in turn, or choose someone yourself.</p>` + rows.map(([k,l,role]) => `<div><label for="t_${k}">${l}</label><div class="pick"><select id="t_${k}">${staffOpts(role, o[k])}</select><button type="button" class="btn l" data-rm="${k}" aria-label="Remove ${l}">Remove</button></div></div>`).join(""),
+      async () => { const w = {}; rows.forEach(([k]) => { w[k] = $("t_"+k).value; }); if (o.status === ST.NEW) { if (!w.pickupBy) throw new Error("Choose a pickup partner"); o = { ...o, ...(await call("update", { id: o.id, step: "confirm", data: { pickupBy: w.pickupBy, deliveryBy: w.deliveryBy || w.pickupBy } })).order }; w.deliveryBy = w.deliveryBy || w.pickupBy; } putOrder((await call("update", { id: o.id, step: "edit", data: editData(o, w) })).order); $("dlg").close(); toast("Staff changed"); draw(); load(true); });
+    $("dlgBody").querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.rm, role = rows.find(x => x[0] === k)[2], now = $("t_"+k).value, n = nextPerson(role, o, S.orders, S.staff, now);
+      if (!n) { $("de").textContent = `There is no other active ${role === "Presser" ? "presser" : "delivery partner"}. Add one in the Staff tab first.`; return; }
+      $("de").textContent = ""; $("t_"+k).value = n;
+    }));
+    return;
+  }
   if (a === "pickedUp") {
     const qty = PRICES.map(() => 0);
     const pre = (String(o.note).match(/Items:\s*([^|]*)/) || [])[1] || "";
@@ -249,7 +315,7 @@ async function staffView(v) {
   v.innerHTML = `<p class="empty">Loading…</p>`;
   let list;
   try { list = (await call("staff")).staff; } catch (err) { v.innerHTML = `<p class="empty">${esc(err.message)}</p>`; return; }
-  v.innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn" id="add">+ Add staff</button></div>` + list.map((s,i) => `<div class="card"><div class="top"><div><h3>${esc(s.name)}</h3><div class="mut">${esc(s.role)} · ID <b>${esc(loginId(s.name))}</b> · PIN ${esc(s.pin)}${s.phone?` · ${esc(s.phone)}`:""}</div></div><span class="chip ${s.active?"PAID":"CANCELLED"}">${s.active?"Active":"Removed"}</span></div><div class="acts"><button class="btn l s" data-e="${i}">Edit</button>${s.active && s.phone ? `<a class="btn g s" href="${esc(shareLogin(s))}" target="_blank" rel="noopener">Send login on WhatsApp</a>` : ""}</div></div>`).join("");
+  v.innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn" id="add">+ Add staff</button></div>` + list.map((s,i) => `<div class="card"><div class="top"><div><h3>${esc(s.name)}</h3><div class="mut">${esc(s.role)} · ID <b>${esc(loginId(s.name))}</b> · PIN ${esc(s.pin)}${s.phone?` · ${esc(s.phone)}`:""}</div></div><span class="chip ${s.active?"PAID":"CANCELLED"}">${s.active?"Active":"Removed"}</span></div><div class="acts"><button class="btn l s" data-e="${i}">Edit</button>${s.name !== S.user.name ? `<button class="btn l s" data-onoff="${i}">${s.active ? "Remove" : "Add back"}</button>` : ""}${s.active && s.phone ? `<a class="btn g s" href="${esc(shareLogin(s))}" target="_blank" rel="noopener">Send login on WhatsApp</a>` : ""}</div></div>`).join("");
   const edit = s => dialog(`<h2>${s ? "Edit staff" : "Add staff"}</h2><label>Name<input id="sn" value="${esc(s?.name)}" required></label><p class="mut" style="margin:0">Login ID: <b id="sid">${esc(loginId(s?.name))}</b> (made from the name)</p>
     <label>Role<select id="sr">${["Delivery","Presser","Admin"].map(r => `<option ${r===s?.role?"selected":""}>${r}</option>`).join("")}</select></label>
     <label>PIN (4 to 8 digits)<input id="sp" inputmode="numeric" value="${esc(s?.pin || String(Math.floor(100000+Math.random()*900000)))}"></label>
@@ -257,6 +323,10 @@ async function staffView(v) {
     <label>Access<select id="sa"><option value="yes" ${s?.active!==false?"selected":""}>Active</option><option value="no" ${s?.active===false?"selected":""}>Removed</option></select></label>`,
     async () => { await call("saveStaff", { data: { original: s?.name, name: $("sn").value, role: $("sr").value, pin: $("sp").value, phone: $("sph").value, active: $("sa").value === "yes" } }); $("dlg").close(); toast("Saved"); load(true); staffView(v); });
   $("dlgBody").oninput = e => { if (e.target.id === "sn") $("sid").textContent = loginId(e.target.value); };
+  v.querySelectorAll("[data-onoff]").forEach(b => b.addEventListener("click", () => { const s = list[b.dataset.onoff], on = !s.active;
+    dialog(`<h2>${on ? "Add back" : "Remove"} ${esc(s.name)}?</h2><p class="mut" style="margin:0">${on ? "They can log in again and will get new orders in turn." : "They can't log in, and get no new orders. Work they have not started moves to the next person. Orders already out for delivery or being pressed stay with them until you change the staff on that order."}</p>`,
+      async () => { await call("saveStaff", { data: { original: s.name, name: s.name, role: s.role, pin: s.pin, phone: s.phone, active: on } }); $("dlg").close(); toast(on ? "Added back" : "Removed"); await load(true); });
+    $("ds").textContent = on ? "Add back" : "Remove"; }));
   $("add").addEventListener("click", () => edit(null));
   v.querySelectorAll("[data-e]").forEach(b => b.addEventListener("click", () => edit(list[b.dataset.e])));
 }
