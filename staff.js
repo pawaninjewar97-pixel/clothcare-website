@@ -107,14 +107,14 @@ async function autoAssign() {
 
 // ---------- LOAD ----------
 async function load(quiet) {
-  try { const j = await call("orders"); S.orders = j.orders; if (j.staff) S.staff = j.staff; S.loaded = true; if (!S.busy) draw(); autoAssign(); }
+  try { const j = await call("orders"); S.orders = j.orders; S.codes = !!j.codes; if (j.staff) S.staff = j.staff; S.loaded = true; if (!S.busy) draw(); autoAssign(); }
   catch (err) { if (!quiet) toast(err.message); }
 }
 
 const TABS = {
   Delivery: [["pick","Pickups",o=>o.status===ST.SCHEDULED&&mine(o,"pickupBy")],["drop","Deliveries",o=>(o.status===ST.READY||o.status===ST.OUT)&&mine(o,"deliveryBy")],["due","Payment due",o=>o.status===ST.UNPAID&&mine(o,"deliveryBy")],["earn","My earnings"],["train","🎓 Training"]],
   Presser: [["todo","To press",o=>o.status===ST.PICKED&&mine(o,"presser")],["doing","Pressing",o=>o.status===ST.PRESSING&&mine(o,"presser")],["earn","My earnings"],["train","🎓 Training"]],
-  Admin: [["dash","Dashboard"],["new","Upcoming pickups",o=>o.status===ST.NEW||o.status===ST.SCHEDULED],["all","All orders"],["plans","Plans"],["pay","Staff pay"],["staff","Staff"],["train","🎓 Academy"]]
+  Admin: [["dash","Dashboard"],["new","Upcoming pickups",o=>o.status===ST.NEW||o.status===ST.SCHEDULED],["all","All orders"],["plans","Plans"],["pay","Staff pay"],["staff","Staff"],["cx","Customers"],["train","🎓 Academy"]]
 };
 
 function render() {
@@ -139,6 +139,7 @@ function draw() {
   if (S.tab === "dash") return dashView(v);
   if (S.tab === "staff") return staffView(v);
   if (S.tab === "pay") return payView(v);
+  if (S.tab === "cx") return cxView(v);
   if (S.tab === "plans") return plansView(v);
   if (S.tab === "all") return allView(v);
   let list = S.orders.filter(t[2]);
@@ -178,6 +179,7 @@ function card(o) {
     ${showContact && addr ? `<div style="margin-top:6px">${esc(addr)}${pin ? ` <span class="chip PAID">📍 pin shared</span>` : ""}</div>` : ""}
     ${showContact && dropM ? `<div class="mut">Deliver to: ${esc(dropAddr || "see map")}${dropPin ? " · pin shared" : ""}</div>` : ""}
     <div class="mut" style="margin-top:4px">${esc(o.service)}${o.pieces?` · <b>${esc(o.pieces)} pcs</b>`:o.piecesApprox?` · approx ${esc(o.piecesApprox)}`:""}${o.amount!==""&&o.amount!=null?` · ₹${esc(o.amount)}`:""}${o.seal?` · Seal ${esc(o.seal)}`:""}</div>
+    ${o.code && r !== "Delivery" ? `<div class="code"><span>Customer code</span><b>${esc(o.code)}</b>${r === "Presser" && [ST.PICKED, ST.PRESSING].includes(o.status) ? "<em>Write it on the parcel sticker</em>" : ""}${o.codeCheck ? `<em>${esc(o.codeCheck)}</em>` : ""}</div>` : ""}
     ${o.items ? `<div class="mut">${esc(o.items)}</div>` : ""}
     ${o.plan ? `<div style="margin-top:4px"><span class="chip PAID">${esc(o.plan)}</span></div>` : ""}
     ${o.note ? `<div class="mut">Note: ${esc(o.note)}</div>` : ""}
@@ -243,13 +245,27 @@ function action(a, o) {
   if (a === "qr") { $("dlgBody").innerHTML = `<h2>${esc(o.name)} · ${esc(o.id)}</h2>${qrBlock(Number(o.amount), o.id)}<button class="btn l" id="ok">Close</button>`; $("dlg").showModal(); $("ok").addEventListener("click", () => $("dlg").close()); return; }
   if (a === "startPressing") return send(o, "startPressing").catch(err => toast(err.message));
   if (a === "outForDelivery") return send(o, "outForDelivery").catch(err => toast(err.message));
-  if (a === "ready") return dialog(`<h2>Packed &amp; sealed · ${esc(o.id)}</h2><p class="mut" style="margin:0">${esc(o.pieces)} pieces. Check the count, pack and put the seal tag on.</p><label>Seal tag number<input id="seal" inputmode="numeric" required></label>`,
-    () => send(o, "ready", { seal: $("seal").value }));
+  if (a === "ready") return dialog(`<h2>Packed &amp; sealed · ${esc(o.id)}</h2><p class="mut" style="margin:0">${esc(o.pieces)} pieces. Check the count, pack and put the seal tag on.</p><label>Seal tag number<input id="seal" inputmode="numeric" required></label>
+    ${S.codes ? `<label>Customer code on the parcel sticker<input id="pcode" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 digits" required autocomplete="off"></label>
+    <p class="mut" style="margin:0;font-size:13px">Type the 4-digit code from the sticker. It must match this customer.</p>` : ""}`,
+    () => { if (S.codes && !/^\d{4}$/.test($("pcode").value.trim())) throw new Error("Enter the 4-digit customer code from the sticker"); return send(o, "ready", { seal: $("seal").value, code: S.codes ? $("pcode").value.trim() : "" }); });
   if (a === "delivered" || a === "collect") {
     let pay = "";
     dialog(`<h2>${a === "delivered" ? "Delivered" : "Payment received"} · ${esc(o.name)}</h2><p class="mut" style="margin:0">Amount: <b>₹${esc(o.amount)}</b>${o.seal?` · Seal ${esc(o.seal)}`:""}</p>
-      ${qrBlock(Number(o.amount), o.id)}<div class="choice">${["UPI","Cash","Monthly plan"].concat(a === "delivered" ? ["Unpaid"] : []).map(p => `<button type="button" class="btn l" data-pay="${p}">${p === "Unpaid" ? "Not paid yet" : p}</button>`).join("")}</div>`,
-      () => { if (!pay) throw new Error("Choose how the customer paid"); return send(o, a, { paidBy: pay }); });
+      ${a === "delivered" && S.codes ? `<label>Customer's 4-digit Clothcare code<input id="dcode" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Ask the customer" autocomplete="off" ${S.user.role === "Admin" ? "" : "required"}></label>
+      <p class="mut" style="margin:0;font-size:13px">Ask the customer for their code after they check the seal. Don't leave without it.</p>
+      ${S.user.role === "Admin" ? `<label class="mut" style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="dov" style="width:auto"> Admin: mark delivered without the code</label>` : ""}` : ""}
+      ${qrBlock(Number(o.amount), o.id)}<div class="choice">${["UPI","Cash","Monthly plan"].concat(a === "delivered" ? ["Unpaid"] : []).map(p => `<button type="button" class="btn l" data-pay="${p}">${p === "Unpaid" ? "Not paid yet" : p}</button>`).join("")}</div>
+      ${a === "delivered" ? `<label>Customer's rating (optional)<div class="stars">${[1,2,3,4,5].map(n => `<button type="button" class="btn l" data-rate="${n}">${n}★</button>`).join("")}</div></label>` : ""}`,
+      () => {
+        if (!pay) throw new Error("Choose how the customer paid");
+        if (a !== "delivered") return send(o, a, { paidBy: pay });
+        const code = S.codes ? $("dcode").value.trim() : "", ov = $("dov") && $("dov").checked;
+        if (S.codes && !ov && !/^\d{4}$/.test(code)) throw new Error("Enter the customer's 4-digit code");
+        return send(o, a, { paidBy: pay, code, override: ov, rating: rate });
+      });
+    let rate = "";
+    $("dlgBody").querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => { rate = +b.dataset.rate; $("dlgBody").querySelectorAll("[data-rate]").forEach(x => { x.className = "btn " + (+x.dataset.rate <= rate ? "" : "l"); }); }));
     $("dlgBody").querySelectorAll("[data-pay]").forEach(b => b.addEventListener("click", () => { pay = b.dataset.pay; $("dlgBody").querySelectorAll("[data-pay]").forEach(x => { x.className = "btn " + (x === b ? "" : "l"); }); }));
     return;
   }
@@ -298,6 +314,49 @@ function allView(v) {
     $("list").innerHTML = list.length ? list.map(card).join("") : `<p class="empty">No orders match.</p>`; bindCards($("list")); };
   $("q").addEventListener("input", run); $("fs").addEventListener("change", run); run();
 }
+// ---------- CUSTOMER EXPERIENCE & RETENTION (admin) ----------
+function cxView(v) {
+  const live = S.orders.filter(o => o.phone && o.status !== ST.CANCELLED);
+  const done = live.filter(o => o.status === ST.UNPAID || o.status === ST.PAID);
+  const by = {};
+  live.forEach(o => { const c = by[o.phone] || (by[o.phone] = { phone: o.phone, name: o.name, code: o.code, orders: 0, spent: 0, ratings: [], first: o.date, last: o.date, complaints: 0 });
+    c.orders++; c.name = o.name || c.name; c.code = o.code || c.code;
+    if (o.status === ST.PAID || o.status === ST.UNPAID) c.spent += Number(o.amount) || 0;
+    if (Number(o.rating) > 0) c.ratings.push(Number(o.rating));
+    if (o.status === ST.COMPLAINT) c.complaints++;
+    if (String(o.date) < String(c.first)) c.first = o.date; if (String(o.date) > String(c.last)) c.last = o.date; });
+  const cs = Object.values(by), n = cs.length;
+  const today = new Date(); const ago = d => { const m = String(d).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? Math.floor((today - new Date(+m[1], +m[2] - 1, +m[3])) / 864e5) : 999; };
+  const repeat = cs.filter(c => c.orders >= 2).length;
+  const eligible = cs.filter(c => ago(c.first) >= 30), kept = eligible.filter(c => c.orders >= 2 && ago(c.last) <= 30);
+  const active = cs.filter(c => ago(c.last) <= 30).length, risk = cs.filter(c => ago(c.last) > 30 && ago(c.last) < 999);
+  const rs = live.map(o => Number(o.rating)).filter(x => x > 0), avg = rs.length ? (rs.reduce((a, b) => a + b, 0) / rs.length).toFixed(1) : "–";
+  const comp = live.filter(o => o.status === ST.COMPLAINT).length;
+  const verified = done.filter(o => /^Verified/.test(o.codeCheck || "")).length;
+  const pct = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
+  const rev = cs.reduce((a, c) => a + c.spent, 0);
+  const dist = [5,4,3,2,1].map(k => [k, rs.filter(x => x === k).length]);
+  const tag = c => c.complaints ? ["Complaint", "COMPLAINT"] : ago(c.last) > 30 ? ["At risk", "UNPAID"] : c.orders >= 2 ? ["Repeat", "PAID"] : ["New", "NEW"];
+  const back = c => `https://wa.me/91${c.phone}?text=${encodeURIComponent(`Hi ${c.name || ""}, we miss you at Clothcare! Book your next pickup at clothcare.shop and we'll press your clothes within 24 hours. Your Clothcare code stays ${c.code || "the same"}.`)}`;
+  const stat = (b, l, s) => `<div class="kpi"><b>${b}</b><span>${l}</span>${s ? `<div class="mut" style="font-size:11.5px;line-height:1.35;margin-top:2px">${s}</div>` : ""}</div>`;
+  v.innerHTML = `<div class="kpis">
+      ${stat(n, "Customers", `${active} ordered in last 30 days`)}${stat(pct(repeat, n), "Repeat rate", `${repeat} ordered 2+ times`)}
+      ${stat(pct(kept.length, eligible.length), "30-day retention", eligible.length ? `${kept.length} of ${eligible.length} customers older than 30 days still ordering` : "Shows after your first month")}
+      ${stat(avg, "Average rating", `${rs.length} ratings`)}${stat(pct(comp, live.length), "Complaint rate", `${comp} complaints`)}
+      ${stat(pct(verified, done.length), "Deliveries code-verified", `${verified} of ${done.length}`)}
+      ${stat(n ? (live.length / n).toFixed(1) : "–", "Orders per customer")}${stat(n ? "₹" + Math.round(rev / n) : "–", "Revenue per customer")}</div>
+    <div class="card"><h3>Ratings</h3>${dist.map(([k, c]) => `<div class="row"><span style="width:34px">${k}★</span><div class="bar" style="flex:1"><i style="width:${rs.length ? c / rs.length * 100 : 0}%"></i></div><span style="width:30px;text-align:right">${c}</span></div>`).join("")}
+      <p class="mut" style="margin:8px 0 0;font-size:13px">Delivery partners record the customer's rating when they deliver.</p></div>
+    ${risk.length ? `<div class="card"><h3>Win back: ${risk.length} customer${risk.length > 1 ? "s" : ""} with no order in 30+ days</h3>${risk.slice(0, 20).map(c => `<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:8px 0"><span>${esc(c.name)} · ${esc(c.phone)}<br><span class="mut">Last order ${esc(fmtDate(c.last))}</span></span><a class="btn l s" href="${back(c)}" target="_blank" rel="noopener">WhatsApp</a></div>`).join("")}</div>` : ""}
+    <div class="card"><h3>All customers</h3><input id="cq" placeholder="Search name, phone or code" style="margin:6px 0 10px"><div id="cl"></div></div>
+    <p class="mut" style="font-size:13px">Based on the latest ${S.orders.length} orders. Cancelled orders are not counted.</p>`;
+  const draw = () => { const q = $("cq").value.trim().toLowerCase();
+    $("cl").innerHTML = cs.filter(c => !q || [c.name, c.phone, c.code].join(" ").toLowerCase().includes(q)).sort((a, b) => String(b.last).localeCompare(String(a.last))).slice(0, 200).map(c => { const [tl, tk] = tag(c);
+      return `<div style="border-top:1px solid var(--line);padding:8px 0"><div class="row" style="justify-content:space-between"><b>${esc(c.name || "-")}</b><span class="chip ${tk}">${tl}</span></div>
+        <div class="mut">${esc(c.phone)} · code <b>${esc(c.code || "–")}</b> · ${c.orders} order${c.orders > 1 ? "s" : ""} · ₹${c.spent} · last ${esc(fmtDate(c.last))}${c.ratings.length ? ` · ${(c.ratings.reduce((a, b) => a + b, 0) / c.ratings.length).toFixed(1)}★` : ""}</div></div>`; }).join("") || `<p class="empty">No customers yet.</p>`; };
+  $("cq").addEventListener("input", draw); draw();
+}
+
 async function payView(v) {
   v.innerHTML = `<p class="empty">Loading…</p>`;
   try { const j = await call("earnings");

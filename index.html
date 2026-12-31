@@ -233,6 +233,7 @@ nav .btn{min-height:42px;padding:8px 16px;font-size:15px;color:#fff}
 .review .tt{display:flex;justify-content:space-between;font-weight:700;font-size:17px;border-top:1px dashed var(--line);padding-top:8px}
 .review .ed{all:unset;cursor:pointer;color:var(--blue2);font-size:13px;font-weight:600;float:right}
 .okscr{padding:clamp(22px,4vw,40px);text-align:center}
+.ccode{max-width:420px;margin:14px auto 4px;border:2px dashed var(--blue,#2346d8);border-radius:16px;padding:12px 16px;text-align:center;background:var(--soft,#eef2ff)}.ccode span{display:block;font-size:13px;color:var(--mut)}.ccode b{display:block;font-size:34px;letter-spacing:8px;line-height:1.2;margin:2px 0}.ccode p{margin:4px 0 0;font-size:12.5px;color:var(--mut)}
 .tick{width:86px;height:86px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 14px;animation:pop .45s ease-out}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .okscr h3{font-size:clamp(24px,3.4vw,32px);margin:0}.bid{display:inline-block;background:var(--soft);border-radius:12px;padding:8px 16px;font-weight:700;font-size:20px;letter-spacing:.5px;margin:12px 0 4px}
@@ -553,8 +554,8 @@ function review() {
 }
 
 // ---------- submit ----------
-const waText = id => [
- "*Clothcare booking*", `Booking ID: *${id}*`, `Name: ${$("nm").value.trim()}`, `Service: ${service()}`, "",
+const waText = (id, code) => [
+ "*Clothcare booking*", `Booking ID: *${id}*`, code ? `My Clothcare code: *${code}*` : "", `Name: ${$("nm").value.trim()}`, `Service: ${service()}`, "",
  "*Items*", B.mode === "count" || !pieces() ? "• To be counted at pickup" : PRICES.map(([n,pr],i) => B.qty[i] ? `• ${n} x${B.qty[i]} = ₹${B.qty[i]*pr}` : "").filter(Boolean).join("\n"),
  pieces() && B.mode !== "plan" ? `*Total: ${pieces()} pieces, ₹${total()}*\n(Final amount confirmed after counting at pickup)` : B.mode === "plan" ? `*Monthly plan:* about ${planSplit().used} plan pieces${planSplit().extra ? `, ₹${planSplit().extra} extra for items not covered` : ", nothing extra to pay"}` : "", "",
  `*Pickup:* ${fmt(B.date)}, ${B.slot}`, `Address: ${$("ad").value.trim()}, ${$("ar").value}`, B.loc.p ? `Location: ${B.loc.p}` : "",
@@ -569,25 +570,26 @@ async function submit() {
   service: service(), pieces: B.mode === "count" || !n ? "Count at pickup" : `${n} pcs, est. Rs ${total()}`, date: B.date, slot: B.slot,
   note: [n && B.mode !== "count" ? `Items: ${itemList()}` : "", n && B.mode === "items" ? `Est: Rs ${total()}` : "", $("dd").checked ? `Drop: ${$("da").value.trim()}${B.loc.d ? " " + B.loc.d : ""}` : "", $("nt").value.trim() ? `Customer note: ${$("nt").value.trim()}` : ""].filter(Boolean).join(" | ") };
  $("next").disabled = true; $("next").textContent = "Confirming…"; $("e-sub").textContent = "";
- let plan = null;
+ let plan = null, code = "";
  let reached = false;
  try {
   const r = await fetch(API, { method: "POST", body: JSON.stringify({ action: "book", data }) });
   reached = true;
-  const j = await r.json(); if (j.ok) plan = j.plan;
+  const j = await r.json(); if (j.ok) { plan = j.plan; code = j.code || ""; }
  } catch (e1) {
   if (!reached) { try { await fetch(API, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) }); } catch {} }
  }
- store.set("cc_customer", { name: data.name, phone, area: data.area, address: $("ad").value.trim(), loc: B.loc.p, qty: B.qty, lastId: id, plan: plan || me?.plan || null });
+ store.set("cc_customer", { name: data.name, phone, area: data.area, address: $("ad").value.trim(), loc: B.loc.p, qty: B.qty, lastId: id, plan: plan || me?.plan || null, code: code || me?.code || "" });
  $("next").disabled = false;
- confirmScreen(id, plan);
+ confirmScreen(id, plan, code || me?.code || "");
 }
-function confirmScreen(id, plan) {
+function confirmScreen(id, plan, code) {
  panes.forEach(p => p.hidden = true); $("prog").hidden = true; $("foot").hidden = true;
- const wa = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText(id))}`;
+ const wa = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText(id, code))}`;
  const d = $("done"); d.hidden = false;
  d.innerHTML = `<div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div>
   <h3>Booking confirmed!</h3><div class="bid">${esc(id)}</div>
+  ${code ? codeBox(code) : ""}
   <p class="lead" style="margin:6px auto 0">Pickup <b>${esc(fmt(B.date))}, ${esc(B.slot)}</b>${pieces() && B.mode === "items" ? ` · ${pieces()} pieces · est. ₹${total()}` : ""}${plan ? `<br><b>${esc(plan.plan)} plan:</b> ${plan.remaining} pieces available${pieces() && B.mode === "plan" ? ` · about ${Math.max(0, plan.remaining - pieces())} left after this pickup` : ""}` : ""}</p>
   <div class="next"><div><i>1</i><b>Confirmation</b><span>Tap below to get your summary on WhatsApp</span></div><div><i>2</i><b>Partner assigned</b><span>We confirm your pickup partner</span></div><div><i>3</i><b>Pickup</b><span>Counted at your door, slip given</span></div><div><i>4</i><b>Back in 24 hrs</b><span>Pressed, sealed, on hangers</span></div></div>
   <div class="dacts"><a class="btn wa" href="${wa}" target="_blank" rel="noopener">Get confirmation on WhatsApp</a><button type="button" class="btn ghost" id="trk" style="color:var(--ink)">Track this order</button><button type="button" class="btn ghost" id="again" style="color:var(--ink)">Book another</button></div>
@@ -596,6 +598,9 @@ function confirmScreen(id, plan) {
  $("again").addEventListener("click", () => location.reload());
  $("wiz").scrollIntoView({ block: "start" });
 }
+
+// ---------- customer code ----------
+const codeBox = c => `<div class="ccode"><span>Your Clothcare code</span><b>${esc(c)}</b><p>Tell this code to our delivery partner only after you get your clothes and check the seal. It stays the same for all your orders.</p></div>`;
 
 // hide the sticky phone bar while the booking form is on screen
 { const bar = document.querySelector(".bar"); if (bar && "IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => bar.style.display = e.isIntersecting ? "none" : ""), { threshold: 0.05 }); io.observe($("book")); } }
@@ -615,7 +620,7 @@ const planHTML = j => {
 };
 const showPlan = j => {
  B.plan = j.plan; planNote();
- $("mpres").innerHTML = planHTML(j);
+ $("mpres").innerHTML = planHTML(j) + (j.code ? codeBox(j.code) : "");
  const u = $("useplan"); if (u) u.addEventListener("click", () => { document.querySelector('.mode[data-m="plan"]').click(); go(0); });
 };
 async function loadPlan(phone, id) {
@@ -719,7 +724,7 @@ $("tf").addEventListener("submit", async e => {
   } else {
    const at = STEPS.indexOf(st);
    const due = Number(o.amount) > 0 && !/Paid|Cancelled|Complaint/.test(o.status) && ["Picked up","Pressing","Ready for delivery","Out for delivery","Delivered, unpaid"].includes(o.status);
-   $("tres").innerHTML = (due ? payCard(Number(o.amount), o.id, "Amount due") : "") + `<div class="tl">${STEPS.map((s,i) => `<div class="${i < at || (i === at && st === "Delivered") ? "done" : i === at ? "now" : ""}"><i>${i < at || (i === at && st === "Delivered") ? "✓" : i + 1}</i><div><b>${LABEL[s]}</b>${i === at ? `<span>${o.updatedAt ? "Updated " + esc(o.updatedAt) : ""}${o.pieces ? " · " + Number(o.pieces) + " pieces" : ""}${o.amount ? " · ₹" + Number(o.amount) : ""}</span>` : ""}</div></div>`).join("")}</div>`;
+   $("tres").innerHTML = (o.code && !/Paid|Delivered/.test(o.status) ? codeBox(o.code) : "") + (due ? payCard(Number(o.amount), o.id, "Amount due") : "") + `<div class="tl">${STEPS.map((s,i) => `<div class="${i < at || (i === at && st === "Delivered") ? "done" : i === at ? "now" : ""}"><i>${i < at || (i === at && st === "Delivered") ? "✓" : i + 1}</i><div><b>${LABEL[s]}</b>${i === at ? `<span>${o.updatedAt ? "Updated " + esc(o.updatedAt) : ""}${o.pieces ? " · " + Number(o.pieces) + " pieces" : ""}${o.amount ? " · ₹" + Number(o.amount) : ""}</span>` : ""}</div></div>`).join("")}</div>`;
   }
  } catch (err2) { $("te").textContent = err2.message || "Couldn't check right now. Message us on WhatsApp."; }
  $("tb").disabled = false; $("tb").textContent = "Track";
