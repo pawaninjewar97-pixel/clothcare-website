@@ -47,7 +47,7 @@ function loginView() {
       const j = await call("login", { pin, id });
       if (loginId(j.name) !== id) throw new Error("Login ID or PIN is wrong.");
       if (ROLE && j.role !== ROLE) { $("le").innerHTML = `This login is for ${esc(roleName(j.role))}. <a href="../${PAGE[j.role]}/">Open the ${esc(roleName(j.role))} page</a>`; $("lb").disabled = false; $("lb").textContent = "Log in"; return; }
-      S.user = { token: j.token, name: j.name, role: j.role, rates: j.rates }; store.set(UKEY, S.user); store.set(UKEY + "_id", $("uid").value.trim()); S.tab = null; S.orders = []; render();
+      S.user = { token: j.token, name: j.name, role: j.role, rates: j.rates }; await moneyLogin(id, pin); store.set(UKEY, S.user); store.set(UKEY + "_id", $("uid").value.trim()); S.tab = null; S.orders = []; render();
     } catch (err) { $("le").textContent = /fetch|network|load failed/i.test(err.message) ? "No internet. Check your connection and try again." : err.message; $("lb").disabled = false; $("lb").textContent = "Log in"; }
   });
 }
@@ -112,9 +112,9 @@ async function load(quiet) {
 }
 
 const TABS = {
-  Delivery: [["pick","Pickups",o=>o.status===ST.SCHEDULED&&mine(o,"pickupBy")],["drop","Deliveries",o=>(o.status===ST.READY||o.status===ST.OUT)&&mine(o,"deliveryBy")],["due","Payment due",o=>o.status===ST.UNPAID&&mine(o,"deliveryBy")],["earn","My earnings"],["train","🎓 Training"]],
+  Delivery: [["pick","Pickups",o=>o.status===ST.SCHEDULED&&mine(o,"pickupBy")],["drop","Deliveries",o=>(o.status===ST.READY||o.status===ST.OUT)&&mine(o,"deliveryBy")],["due","Payment due",o=>o.status===ST.UNPAID&&mine(o,"deliveryBy")],["earn","Money & earnings"],["train","🎓 Training"]],
   Presser: [["todo","To press",o=>o.status===ST.PICKED&&mine(o,"presser")],["doing","Pressing",o=>o.status===ST.PRESSING&&mine(o,"presser")],["earn","My earnings"],["train","🎓 Training"]],
-  Admin: [["dash","Dashboard"],["new","Upcoming pickups",o=>o.status===ST.NEW||o.status===ST.SCHEDULED],["all","All orders"],["plans","Plans"],["pay","Staff pay"],["staff","Staff"],["train","🎓 Academy"]]
+  Admin: [["dash","Dashboard"],["money","Money"],["new","Upcoming pickups",o=>o.status===ST.NEW||o.status===ST.SCHEDULED],["all","All orders"],["plans","Plans"],["pay","Staff pay"],["staff","Staff"],["train","🎓 Academy"]]
 };
 
 function render() {
@@ -136,6 +136,7 @@ function draw() {
   const v = $("view");
   if (S.tab === "train") return trainView(v);
   if (S.tab === "earn") return earnView(v);
+  if (S.tab === "money") return moneyView(v);
   if (S.tab === "dash") return dashView(v);
   if (S.tab === "staff") return staffView(v);
   if (S.tab === "pay") return payView(v);
@@ -279,7 +280,8 @@ async function earnView(v) {
     const j = await call("earnings");
     const unit = j.unit === "pieces" ? "pieces pressed" : "orders delivered";
     v.innerHTML = `<div class="kpis"><div class="kpi"><b>${j.today}</b><span>${unit} today</span></div><div class="kpi"><b>${j.count}</b><span>${unit} in ${esc(j.month)}</span></div><div class="kpi"><b style="color:var(--green)">₹${j.amount.toLocaleString("en-IN")}</b><span>earned this month</span></div>${j.cashToday!=null?`<div class="kpi"><b>₹${j.cashToday}</b><span>cash collected today (hand over to admin)</span></div>`:""}</div>
-      <p class="mut">Rate: ${j.unit === "pieces" ? `₹${S.user.rates?.presser ?? 6.5} per piece` : `₹${S.user.rates?.delivery ?? 40} per order delivered`}. Final pay is confirmed by the admin.</p>`;
+      <p class="mut">Rate: ${j.unit === "pieces" ? `₹${S.user.rates?.presser ?? 6.5} per piece` : `₹${S.user.rates?.delivery ?? 40} per order delivered`}. Final pay is confirmed by the admin.</p>${S.user.role === "Delivery" ? `<div id="moneyBox"></div>` : ""}`;
+    if ($("moneyBox")) moneyView($("moneyBox"));
   } catch (err) { v.innerHTML = `<p class="empty">${esc(err.message)}</p>`; }
 }
 function dashView(v) {
@@ -341,6 +343,52 @@ async function staffView(v) {
   v.querySelectorAll("[data-e]").forEach(b => b.addEventListener("click", () => edit(list[b.dataset.e])));
 }
 
+// ---------- MONEY (needs backend/Money.gs) ----------
+// Every rupee received or spent goes to the Transactions tab. Order payments are not entered here: Delivered and Payment received already save them.
+async function moneyLogin(id, pin) {
+  delete S.user.mtoken;
+  try { const j = await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "moneyLogin", id, pin }) })).json(); if (j.ok && j.mtoken) S.user.mtoken = j.mtoken; } catch {}
+}
+const rs = n => (n < 0 ? "-₹" : "₹") + Math.abs(Math.round(Number(n) || 0)).toLocaleString("en-IN");
+const moneyRef = p => `${p}-${today().slice(2).replace(/-/g, "")}-${Array.from(crypto.getRandomValues(new Uint8Array(6)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("")}`;
+const moneyCall = (action, extra = {}) => call(action, { mtoken: S.user.mtoken, ...extra });
+async function moneyView(v) {
+  if (!S.user.mtoken) { v.innerHTML = `<div class="card"><h3>Money entry</h3><p class="mut" style="margin:4px 0 0">Log out and log in once to turn on money entry. If this message stays, the money setup is not finished yet.</p></div>`; return; }
+  v.innerHTML = `<p class="empty">Loading…</p>`;
+  try { moneyDraw(v, await moneyCall("money")); } catch (err) { v.innerHTML = `<p class="empty">${esc(err.message)}</p>`; }
+}
+function moneyDraw(v, m) {
+  if (!v.isConnected) return;
+  const admin = S.user.role === "Admin";
+  const kp = admin ? [["Total money", m.total, ""], ["In today", m.today.in + m.waiting, "var(--green)"], ["Out today", m.today.out, "var(--coral)"], ["Cash with you", m.cashWithYou, ""]] : [["Cash to hand over", m.cashWithYou, "var(--coral)"]];
+  v.innerHTML = `${admin && /^Arrange/.test(m.warning) ? `<div class="card" style="border:2px solid var(--coral)"><b>Backup fund needed</b><div>${esc(m.warning)}</div></div>` : ""}
+    <div class="kpis">${kp.map(([l, n, c]) => `<div class="kpi"><b style="${c ? `color:${c}` : ""}">${rs(n)}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="acts" style="margin:0 0 10px"><button class="btn o" id="mOut" style="flex:1">Money spent</button><button class="btn g" id="mIn" style="flex:1">Money received</button></div>
+    <p class="mut">Order payments are saved when you tap Delivered or Payment received. Do not enter them again here.</p>
+    ${admin && m.staff.length ? `<div class="card"><h3 style="margin-bottom:6px">Cash with staff</h3>${m.staff.map((s, i) => `<div class="row" style="justify-content:space-between;margin:6px 0"><span>${esc(s.name)}</span><span><b style="margin-right:10px">${rs(s.holding)}</b><button class="btn l s" data-h="${i}">Cash received</button></span></div>`).join("")}</div>` : ""}
+    <h3 style="font-size:16px;margin:14px 0 8px">${admin ? "Recent entries" : "Your entries"}</h3>
+    ${m.entries.length ? m.entries.map((x, i) => `<div class="card"><div class="top"><div><h3>${esc(x.category)}</h3><div class="mut">${esc(x.desc)}${x.party ? ` · ${esc(x.party)}` : ""}</div><div class="mut">${esc(fmtDate(x.date))} · ${esc(x.mode)}${admin ? ` · ${esc(x.by)}` : ""}</div></div><b style="white-space:nowrap;color:${!x.amount ? "var(--mut)" : x.io > 0 ? "var(--green)" : "var(--coral)"}">${x.amount ? (x.io > 0 ? "+" : "−") + rs(x.amount) : "Cancelled"}</b></div>${x.canCancel ? `<div class="acts"><button class="btn l s" data-c="${i}">Cancel entry</button></div>` : ""}</div>`).join("") : `<p class="empty">No entries yet.</p>`}`;
+  const saved = (j, msg) => { $("dlg").close(); toast(msg); moneyDraw(v, j); };
+  const form = type => {
+    let mode = ""; const ref = moneyRef("M"), cats = type === "in" ? m.inCats : m.outCats;
+    dialog(`<h2>${type === "in" ? "Money received" : "Money spent"}</h2>
+      <label>Amount (₹)<input id="mA" type="number" inputmode="decimal" min="1" step="0.01" required></label>
+      <label>For<select id="mC" required>${cats.length > 1 ? `<option value="">Choose</option>` : ""}${cats.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>
+      <label>Details<input id="mD" maxlength="140" placeholder="${type === "in" ? "Example: old hangers sold" : "Example: petrol, 2 litres"}" required></label>
+      <label>${type === "in" ? "Received from" : "Paid to"} (optional)<input id="mP" maxlength="80"></label>
+      <div class="choice">${m.modes.map(x => `<button type="button" class="btn l" data-pay="${x}" aria-pressed="false">${x}</button>`).join("")}</div>`,
+      async () => { if (!mode) throw new Error("Choose cash, UPI or bank transfer"); saved(await moneyCall("addMoney", { data: { ref, type, amount: $("mA").value, category: $("mC").value, desc: $("mD").value, party: $("mP").value, mode } }), "Entry saved"); });
+    $("dlgBody").querySelectorAll("[data-pay]").forEach(b => b.addEventListener("click", () => { mode = b.dataset.pay; $("dlgBody").querySelectorAll("[data-pay]").forEach(x => { x.className = "btn " + (x === b ? "" : "l"); x.setAttribute("aria-pressed", x === b); }); }));
+  };
+  $("mOut").addEventListener("click", () => form("out")); $("mIn").addEventListener("click", () => form("in"));
+  v.querySelectorAll("[data-h]").forEach(b => b.addEventListener("click", () => { const s = m.staff[b.dataset.h], ref = moneyRef("H");
+    dialog(`<h2>Cash received from ${esc(s.name)}</h2><p class="mut" style="margin:0">Count the cash first. They are holding ${rs(s.holding)}.</p><label>Amount (₹)<input id="hA" type="number" inputmode="decimal" min="1" step="0.01" value="${s.holding > 0 ? esc(s.holding) : ""}" required></label><label>Note (optional)<input id="hN" maxlength="100"></label>`,
+      async () => saved(await moneyCall("handover", { data: { ref, from: s.name, amount: $("hA").value, note: $("hN").value } }), "Cash handover saved")); }));
+  v.querySelectorAll("[data-c]").forEach(b => b.addEventListener("click", () => { const x = m.entries[b.dataset.c];
+    dialog(`<h2>Cancel this entry?</h2><p class="mut" style="margin:0">${esc(x.category)}, ${rs(x.amount)}. The amount becomes zero, and the sheet keeps a note of who cancelled it.</p>`, async () => saved(await moneyCall("cancelMoney", { ref: x.ref }), "Entry cancelled"));
+    $("ds").textContent = "Cancel entry"; $("dc").textContent = "Keep it"; }));
+}
+
 render();
-setInterval(() => { if (S.user && !$("dlg").open && !["earn","staff","pay","plans","train"].includes(S.tab)) load(true); }, 60000);
+setInterval(() => { if (S.user && !$("dlg").open && !["earn","money","staff","pay","plans","train"].includes(S.tab)) load(true); }, 60000);
 }

@@ -60,7 +60,7 @@ header #lo{min-height:32px;padding:0 0 0 4px!important}
 @media (max-width:640px){
 .btn.s{min-height:46px;font-size:15px}.acts .main{flex:1 1 100%;min-height:54px;font-size:16px}.acts .btn.s{flex:1 1 auto}
 .login{margin:4vh auto;padding:20px}
-.tabs.n6,.tabs.n7{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tabs.n7{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs.n6 button,.tabs.n7 button{border-radius:12px;padding:8px 4px;min-height:46px;font-size:13px}
+.tabs.n6,.tabs.n7,.tabs.n8{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tabs.n7,.tabs.n8{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs.n6 button,.tabs.n7 button,.tabs.n8 button{border-radius:12px;padding:8px 4px;min-height:46px;font-size:13px}
 .tabs.n3,.tabs.n4,.tabs.n5{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;gap:4px;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabs.n3 button,.tabs.n4 button,.tabs.n5 button{flex:1 1 0;border-radius:12px;padding:6px 2px;min-height:54px;font-size:13px;line-height:1.25}
 .tabs.n4 button,.tabs.n5 button{font-size:12px}.tabs.n5 button{font-size:11px}.tabs.n4 i,.tabs.n5 i{display:block;width:max-content;margin:2px auto 0}
